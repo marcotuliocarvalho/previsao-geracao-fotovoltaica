@@ -1,0 +1,9 @@
+model,revisao_media_%,revisao_p95_%,revisao_h1_24_%
+Seasonal Naive,0.0000,0.0000,0.0000
+Persistência,0.0712,0.0000,0.0000
+Regressão Linear,0.0952,0.3954,0.0856
+Ridge,0.0962,0.3983,0.0866
+SVR,0.0986,0.4423,0.0921
+XGBoost,0.0443,0.2819,0.0340
+SARIMAX,0.0431,0.1899,0.1851
+GRU,0.1770,0.6720,0.3002

@@ -1,0 +1,25 @@
+set,model,skill_RMSE_%,skill_MAE_%
+holdout,Seasonal Naive,0.000,0.000
+holdout,Persistência,-10.628,-9.565
+holdout,Regressão Linear,16.268,7.972
+holdout,Ridge,18.263,6.712
+holdout,SVR,12.107,5.447
+holdout,XGBoost,23.612,-1.359
+holdout,SARIMAX,19.094,9.370
+holdout,GRU,8.737,3.122
+test,Seasonal Naive,0.000,0.000
+test,Persistência,-15.308,-14.652
+test,Regressão Linear,23.629,19.781
+test,Ridge,19.914,15.388
+test,SVR,26.718,25.456
+test,XGBoost,27.994,2.282
+test,SARIMAX,12.663,8.800
+test,GRU,28.837,26.600
+train,Seasonal Naive,0.000,0.000
+train,Persistência,3.784,4.628
+train,Regressão Linear,44.861,38.529
+train,Ridge,36.351,22.905
+train,SVR,48.448,46.242
+train,XGBoost,40.810,16.878
+train,SARIMAX,33.330,24.466
+train,GRU,53.967,50.813

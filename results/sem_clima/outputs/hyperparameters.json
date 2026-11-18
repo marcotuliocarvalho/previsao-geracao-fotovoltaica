@@ -1,0 +1,94 @@
+{
+  "Seasonal Naive": {
+    "selected": {},
+    "refit": {},
+    "fit_time_s": 2.335000317543745e-06,
+    "refit_time_s": 2.5289918994531035e-06,
+    "uses_gpu": false
+  },
+  "Persistência": {
+    "selected": {},
+    "refit": {},
+    "fit_time_s": 3.364999429322779e-06,
+    "refit_time_s": 2.629996743053198e-06,
+    "uses_gpu": false
+  },
+  "Regressão Linear": {
+    "selected": {},
+    "refit": {},
+    "fit_time_s": 0.16076156400959007,
+    "refit_time_s": 0.38265824600239284,
+    "uses_gpu": false
+  },
+  "Ridge": {
+    "selected": {
+      "alpha": 100.0
+    },
+    "refit": {
+      "alpha": 100.0
+    },
+    "fit_time_s": 0.10152745099912863,
+    "refit_time_s": 0.211125219007954,
+    "uses_gpu": false
+  },
+  "SVR": {
+    "selected": {
+      "C": 0.03,
+      "epsilon": 0.01,
+      "gamma": 0.003
+    },
+    "refit": {
+      "C": 0.03,
+      "epsilon": 0.01,
+      "gamma": 0.003
+    },
+    "fit_time_s": 3.6937193729972932,
+    "refit_time_s": 3.7678147240076214,
+    "uses_gpu": false
+  },
+  "XGBoost": {
+    "selected": {
+      "max_depth": 4,
+      "learning_rate": 0.03,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "min_child_weight": 5
+    },
+    "refit": {
+      "max_depth": 4,
+      "learning_rate": 0.03,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "min_child_weight": 5,
+      "n_estimators": 114
+    },
+    "fit_time_s": 1.116648967989022,
+    "refit_time_s": 0.7946682740002871,
+    "uses_gpu": true
+  },
+  "SARIMAX": {
+    "selected": {},
+    "refit": {},
+    "fit_time_s": 7.800276174006285,
+    "refit_time_s": 6.175127246009652,
+    "uses_gpu": false
+  },
+  "GRU": {
+    "selected": {},
+    "refit": {
+      "hidden_size": 64,
+      "num_layers": 2,
+      "dropout": 0.2,
+      "bidirectional": true,
+      "lr": 0.001,
+      "weight_decay": 1e-05,
+      "batch_size": 64,
+      "max_epochs": 150,
+      "patience": 15,
+      "epochs": 14
+    },
+    "fit_time_s": 6.45577686400793,
+    "refit_time_s": 4.970534274994861,
+    "uses_gpu": true
+  }
+}

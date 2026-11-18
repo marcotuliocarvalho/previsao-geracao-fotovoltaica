@@ -1,0 +1,9 @@
+model,train,holdout,test
+GRU,2.453,4.365,2.884
+Persistência,5.127,5.292,4.673
+Regressão Linear,2.938,4.005,3.095
+Ridge,3.391,3.910,3.246
+SARIMAX,3.552,3.870,3.540
+SVR,2.747,4.204,2.970
+Seasonal Naive,5.328,4.783,4.053
+XGBoost,3.154,3.654,2.918

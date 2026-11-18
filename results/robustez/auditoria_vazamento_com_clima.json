@@ -1,0 +1,158 @@
+{
+  "experimento": "com_clima",
+  "semente": 42,
+  "verificacoes": {
+    "pontos_de_clima": {
+      "ok": true,
+      "corte_registrado": "2024-07-01",
+      "corte_esperado": "2024-07-01",
+      "pontos_usados": 50,
+      "pontos_refeitos": 50,
+      "mesmas_coordenadas": true,
+      "max_dif_pesos": 0.0,
+      "obs": "o cadastro SIGA é o arquivo local (data/aneel/siga.csv), filtrado por entrada em operação antes do corte"
+    },
+    "capacidade_truncada": {
+      "ok": true,
+      "origens": [
+        {
+          "origem": "2024-08-01 21:00:00",
+          "max_dif_capacidade_MW": 0.0,
+          "max_dif_vs_completa_MW": 0.0,
+          "max_dif_participacao_estado": 0.0,
+          "dias_sem_capacidade": 0
+        },
+        {
+          "origem": "2025-02-20 07:00:00",
+          "max_dif_capacidade_MW": 0.0,
+          "max_dif_vs_completa_MW": 0.0,
+          "max_dif_participacao_estado": 0.0,
+          "dias_sem_capacidade": 0
+        },
+        {
+          "origem": "2025-04-04 00:00:00",
+          "max_dif_capacidade_MW": 0.0,
+          "max_dif_vs_completa_MW": 0.0,
+          "max_dif_participacao_estado": 0.0,
+          "dias_sem_capacidade": 0
+        },
+        {
+          "origem": "2025-07-31 17:00:00",
+          "max_dif_capacidade_MW": 0.0,
+          "max_dif_vs_completa_MW": 0.0,
+          "max_dif_participacao_estado": 0.0,
+          "dias_sem_capacidade": 0
+        },
+        {
+          "origem": "2025-09-11 02:00:00",
+          "max_dif_capacidade_MW": 0.0,
+          "max_dif_vs_completa_MW": 0.0,
+          "max_dif_participacao_estado": 0.0,
+          "dias_sem_capacidade": 0
+        },
+        {
+          "origem": "2026-03-07 14:00:00",
+          "max_dif_capacidade_MW": 0.0,
+          "max_dif_vs_completa_MW": 0.0,
+          "max_dif_participacao_estado": 0.0,
+          "dias_sem_capacidade": 0
+        },
+        {
+          "origem": "2026-05-04 06:00:00",
+          "max_dif_capacidade_MW": 0.0,
+          "max_dif_vs_completa_MW": 0.0,
+          "max_dif_participacao_estado": 0.0,
+          "dias_sem_capacidade": 0
+        }
+      ]
+    },
+    "interpolacao": {
+      "ok": true,
+      "horas_sem_registro_no_periodo": 0,
+      "periodo": [
+        "2022-05-23 00:00:00",
+        "2026-06-30 23:00:00"
+      ],
+      "horas_anomalas": 89,
+      "ultima_anomala": "2024-02-23 12:00:00",
+      "anomalas_preenchidas_com_dado_posterior": [],
+      "obs": "as horas anômalas do treino são substituídas no histórico só com valores anteriores a elas"
+    },
+    "lags_serie_truncada": {
+      "ok": true,
+      "train": {
+        "origens": 20,
+        "falhas": []
+      },
+      "holdout": {
+        "origens": 20,
+        "falhas": []
+      },
+      "test": {
+        "origens": 20,
+        "falhas": []
+      }
+    },
+    "separacao_dos_conjuntos": {
+      "ok": true,
+      "busca_ultimo_alvo": "2025-06-30 10:00:00",
+      "busca_origens": 374,
+      "busca_dentro_do_holdout": true,
+      "retreino_ultimo_alvo": "2025-06-30 23:00:00",
+      "retreino_antes_do_teste": true,
+      "anomalias_so_no_treino": true,
+      "treino_ultimo_alvo": "2024-06-30 23:00:00",
+      "treino_antes_do_holdout": true,
+      "tuning_csv_linhas": 28,
+      "arquivos_de_escolha_citando_teste": []
+    },
+    "reprodutibilidade_semente_42": {
+      "ok": true,
+      "comparacoes": [
+        {
+          "model": "GRU",
+          "set": "holdout",
+          "RMSE_MW_semente": 1757.34302,
+          "RMSE_MW_estudo": 1757.34302,
+          "dif_MW": 0.0
+        },
+        {
+          "model": "GRU",
+          "set": "test",
+          "RMSE_MW_semente": 1391.62817,
+          "RMSE_MW_estudo": 1391.62817,
+          "dif_MW": 0.0
+        },
+        {
+          "model": "XGBoost",
+          "set": "holdout",
+          "RMSE_MW_semente": 1470.91809,
+          "RMSE_MW_estudo": 1470.91809,
+          "dif_MW": 0.0
+        },
+        {
+          "model": "XGBoost",
+          "set": "test",
+          "RMSE_MW_semente": 1408.09827,
+          "RMSE_MW_estudo": 1408.09827,
+          "dif_MW": 0.0
+        },
+        {
+          "model": "SVR",
+          "set": "holdout",
+          "RMSE_MW_semente": 1692.44639,
+          "RMSE_MW_estudo": 1692.44641,
+          "dif_MW": 2e-05
+        },
+        {
+          "model": "SVR",
+          "set": "test",
+          "RMSE_MW_semente": 1433.05743,
+          "RMSE_MW_estudo": 1433.0575,
+          "dif_MW": 6e-05
+        }
+      ]
+    }
+  },
+  "resultado": "OK"
+}

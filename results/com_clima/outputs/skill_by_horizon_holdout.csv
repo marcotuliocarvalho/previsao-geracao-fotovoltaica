@@ -1,0 +1,1345 @@
+horizon_h,model,skill_RMSE_%
+1,Seasonal Naive,0.000
+2,Seasonal Naive,0.000
+3,Seasonal Naive,0.000
+4,Seasonal Naive,0.000
+5,Seasonal Naive,0.000
+6,Seasonal Naive,0.000
+7,Seasonal Naive,0.000
+8,Seasonal Naive,0.000
+9,Seasonal Naive,0.000
+10,Seasonal Naive,0.000
+11,Seasonal Naive,0.000
+12,Seasonal Naive,0.000
+13,Seasonal Naive,0.000
+14,Seasonal Naive,0.000
+15,Seasonal Naive,0.000
+16,Seasonal Naive,0.000
+17,Seasonal Naive,0.000
+18,Seasonal Naive,0.000
+19,Seasonal Naive,0.000
+20,Seasonal Naive,0.000
+21,Seasonal Naive,0.000
+22,Seasonal Naive,0.000
+23,Seasonal Naive,0.000
+24,Seasonal Naive,0.000
+25,Seasonal Naive,0.000
+26,Seasonal Naive,0.000
+27,Seasonal Naive,0.000
+28,Seasonal Naive,0.000
+29,Seasonal Naive,0.000
+30,Seasonal Naive,0.000
+31,Seasonal Naive,0.000
+32,Seasonal Naive,0.000
+33,Seasonal Naive,0.000
+34,Seasonal Naive,0.000
+35,Seasonal Naive,0.000
+36,Seasonal Naive,0.000
+37,Seasonal Naive,0.000
+38,Seasonal Naive,0.000
+39,Seasonal Naive,0.000
+40,Seasonal Naive,0.000
+41,Seasonal Naive,0.000
+42,Seasonal Naive,0.000
+43,Seasonal Naive,0.000
+44,Seasonal Naive,0.000
+45,Seasonal Naive,0.000
+46,Seasonal Naive,0.000
+47,Seasonal Naive,0.000
+48,Seasonal Naive,0.000
+49,Seasonal Naive,0.000
+50,Seasonal Naive,0.000
+51,Seasonal Naive,0.000
+52,Seasonal Naive,0.000
+53,Seasonal Naive,0.000
+54,Seasonal Naive,0.000
+55,Seasonal Naive,0.000
+56,Seasonal Naive,0.000
+57,Seasonal Naive,0.000
+58,Seasonal Naive,0.000
+59,Seasonal Naive,0.000
+60,Seasonal Naive,0.000
+61,Seasonal Naive,0.000
+62,Seasonal Naive,0.000
+63,Seasonal Naive,0.000
+64,Seasonal Naive,0.000
+65,Seasonal Naive,0.000
+66,Seasonal Naive,0.000
+67,Seasonal Naive,0.000
+68,Seasonal Naive,0.000
+69,Seasonal Naive,0.000
+70,Seasonal Naive,0.000
+71,Seasonal Naive,0.000
+72,Seasonal Naive,0.000
+73,Seasonal Naive,0.000
+74,Seasonal Naive,0.000
+75,Seasonal Naive,0.000
+76,Seasonal Naive,0.000
+77,Seasonal Naive,0.000
+78,Seasonal Naive,0.000
+79,Seasonal Naive,0.000
+80,Seasonal Naive,0.000
+81,Seasonal Naive,0.000
+82,Seasonal Naive,0.000
+83,Seasonal Naive,0.000
+84,Seasonal Naive,0.000
+85,Seasonal Naive,0.000
+86,Seasonal Naive,0.000
+87,Seasonal Naive,0.000
+88,Seasonal Naive,0.000
+89,Seasonal Naive,0.000
+90,Seasonal Naive,0.000
+91,Seasonal Naive,0.000
+92,Seasonal Naive,0.000
+93,Seasonal Naive,0.000
+94,Seasonal Naive,0.000
+95,Seasonal Naive,0.000
+96,Seasonal Naive,0.000
+97,Seasonal Naive,0.000
+98,Seasonal Naive,0.000
+99,Seasonal Naive,0.000
+100,Seasonal Naive,0.000
+101,Seasonal Naive,0.000
+102,Seasonal Naive,0.000
+103,Seasonal Naive,0.000
+104,Seasonal Naive,0.000
+105,Seasonal Naive,0.000
+106,Seasonal Naive,0.000
+107,Seasonal Naive,0.000
+108,Seasonal Naive,0.000
+109,Seasonal Naive,0.000
+110,Seasonal Naive,0.000
+111,Seasonal Naive,0.000
+112,Seasonal Naive,0.000
+113,Seasonal Naive,0.000
+114,Seasonal Naive,0.000
+115,Seasonal Naive,0.000
+116,Seasonal Naive,0.000
+117,Seasonal Naive,0.000
+118,Seasonal Naive,0.000
+119,Seasonal Naive,0.000
+120,Seasonal Naive,0.000
+121,Seasonal Naive,0.000
+122,Seasonal Naive,0.000
+123,Seasonal Naive,0.000
+124,Seasonal Naive,0.000
+125,Seasonal Naive,0.000
+126,Seasonal Naive,0.000
+127,Seasonal Naive,0.000
+128,Seasonal Naive,0.000
+129,Seasonal Naive,0.000
+130,Seasonal Naive,0.000
+131,Seasonal Naive,0.000
+132,Seasonal Naive,0.000
+133,Seasonal Naive,0.000
+134,Seasonal Naive,0.000
+135,Seasonal Naive,0.000
+136,Seasonal Naive,0.000
+137,Seasonal Naive,0.000
+138,Seasonal Naive,0.000
+139,Seasonal Naive,0.000
+140,Seasonal Naive,0.000
+141,Seasonal Naive,0.000
+142,Seasonal Naive,0.000
+143,Seasonal Naive,0.000
+144,Seasonal Naive,0.000
+145,Seasonal Naive,0.000
+146,Seasonal Naive,0.000
+147,Seasonal Naive,0.000
+148,Seasonal Naive,0.000
+149,Seasonal Naive,0.000
+150,Seasonal Naive,0.000
+151,Seasonal Naive,0.000
+152,Seasonal Naive,0.000
+153,Seasonal Naive,0.000
+154,Seasonal Naive,0.000
+155,Seasonal Naive,0.000
+156,Seasonal Naive,0.000
+157,Seasonal Naive,0.000
+158,Seasonal Naive,0.000
+159,Seasonal Naive,0.000
+160,Seasonal Naive,0.000
+161,Seasonal Naive,0.000
+162,Seasonal Naive,0.000
+163,Seasonal Naive,0.000
+164,Seasonal Naive,0.000
+165,Seasonal Naive,0.000
+166,Seasonal Naive,0.000
+167,Seasonal Naive,0.000
+168,Seasonal Naive,0.000
+1,Persistência,7.620
+2,Persistência,7.620
+3,Persistência,7.620
+4,Persistência,7.620
+5,Persistência,7.620
+6,Persistência,7.620
+7,Persistência,7.620
+8,Persistência,7.621
+9,Persistência,7.620
+10,Persistência,7.619
+11,Persistência,7.610
+12,Persistência,7.620
+13,Persistência,7.624
+14,Persistência,7.617
+15,Persistência,7.626
+16,Persistência,7.638
+17,Persistência,7.640
+18,Persistência,7.639
+19,Persistência,7.639
+20,Persistência,7.639
+21,Persistência,7.638
+22,Persistência,7.638
+23,Persistência,7.638
+24,Persistência,7.638
+25,Persistência,-11.788
+26,Persistência,-11.788
+27,Persistência,-11.788
+28,Persistência,-11.788
+29,Persistência,-11.788
+30,Persistência,-11.788
+31,Persistência,-11.787
+32,Persistência,-11.780
+33,Persistência,-11.782
+34,Persistência,-11.783
+35,Persistência,-11.779
+36,Persistência,-11.764
+37,Persistência,-11.749
+38,Persistência,-11.738
+39,Persistência,-11.715
+40,Persistência,-11.678
+41,Persistência,-11.662
+42,Persistência,-11.662
+43,Persistência,-11.662
+44,Persistência,-11.662
+45,Persistência,-11.662
+46,Persistência,-11.662
+47,Persistência,-11.662
+48,Persistência,-11.662
+49,Persistência,-16.370
+50,Persistência,-16.370
+51,Persistência,-16.370
+52,Persistência,-16.370
+53,Persistência,-16.370
+54,Persistência,-16.370
+55,Persistência,-16.370
+56,Persistência,-16.370
+57,Persistência,-16.366
+58,Persistência,-16.357
+59,Persistência,-16.345
+60,Persistência,-16.325
+61,Persistência,-16.299
+62,Persistência,-16.279
+63,Persistência,-16.280
+64,Persistência,-16.281
+65,Persistência,-16.281
+66,Persistência,-16.280
+67,Persistência,-16.280
+68,Persistência,-16.280
+69,Persistência,-16.280
+70,Persistência,-16.280
+71,Persistência,-16.280
+72,Persistência,-16.280
+73,Persistência,-19.111
+74,Persistência,-19.111
+75,Persistência,-19.111
+76,Persistência,-19.111
+77,Persistência,-19.111
+78,Persistência,-19.111
+79,Persistência,-19.110
+80,Persistência,-19.102
+81,Persistência,-19.078
+82,Persistência,-19.050
+83,Persistência,-19.026
+84,Persistência,-18.990
+85,Persistência,-18.950
+86,Persistência,-18.922
+87,Persistência,-18.903
+88,Persistência,-18.884
+89,Persistência,-18.876
+90,Persistência,-18.876
+91,Persistência,-18.877
+92,Persistência,-18.878
+93,Persistência,-18.878
+94,Persistência,-18.878
+95,Persistência,-18.878
+96,Persistência,-18.878
+97,Persistência,-19.993
+98,Persistência,-19.993
+99,Persistência,-19.993
+100,Persistência,-19.993
+101,Persistência,-19.993
+102,Persistência,-19.993
+103,Persistência,-19.993
+104,Persistência,-19.990
+105,Persistência,-19.985
+106,Persistência,-19.946
+107,Persistência,-19.882
+108,Persistência,-19.825
+109,Persistência,-19.796
+110,Persistência,-19.783
+111,Persistência,-19.785
+112,Persistência,-19.793
+113,Persistência,-19.791
+114,Persistência,-19.791
+115,Persistência,-19.791
+116,Persistência,-19.791
+117,Persistência,-19.791
+118,Persistência,-19.791
+119,Persistência,-19.791
+120,Persistência,-19.791
+121,Persistência,-12.018
+122,Persistência,-12.018
+123,Persistência,-12.018
+124,Persistência,-12.018
+125,Persistência,-12.018
+126,Persistência,-12.018
+127,Persistência,-12.018
+128,Persistência,-12.044
+129,Persistência,-12.086
+130,Persistência,-12.116
+131,Persistência,-12.135
+132,Persistência,-12.131
+133,Persistência,-12.126
+134,Persistência,-12.135
+135,Persistência,-12.145
+136,Persistência,-12.147
+137,Persistência,-12.148
+138,Persistência,-12.147
+139,Persistência,-12.148
+140,Persistência,-12.148
+141,Persistência,-12.148
+142,Persistência,-12.148
+143,Persistência,-12.148
+144,Persistência,-12.148
+145,Persistência,0.000
+146,Persistência,0.000
+147,Persistência,0.000
+148,Persistência,0.000
+149,Persistência,0.000
+150,Persistência,0.000
+151,Persistência,0.000
+152,Persistência,0.000
+153,Persistência,0.000
+154,Persistência,0.000
+155,Persistência,0.000
+156,Persistência,0.000
+157,Persistência,0.000
+158,Persistência,0.000
+159,Persistência,0.000
+160,Persistência,0.000
+161,Persistência,0.000
+162,Persistência,0.000
+163,Persistência,0.000
+164,Persistência,0.000
+165,Persistência,0.000
+166,Persistência,0.000
+167,Persistência,0.000
+168,Persistência,0.000
+1,Regressão Linear,19.894
+2,Regressão Linear,19.643
+3,Regressão Linear,19.330
+4,Regressão Linear,19.009
+5,Regressão Linear,18.697
+6,Regressão Linear,18.425
+7,Regressão Linear,18.243
+8,Regressão Linear,18.123
+9,Regressão Linear,18.042
+10,Regressão Linear,18.007
+11,Regressão Linear,18.019
+12,Regressão Linear,18.059
+13,Regressão Linear,18.121
+14,Regressão Linear,18.145
+15,Regressão Linear,18.172
+16,Regressão Linear,18.210
+17,Regressão Linear,18.267
+18,Regressão Linear,18.334
+19,Regressão Linear,18.407
+20,Regressão Linear,18.439
+21,Regressão Linear,18.459
+22,Regressão Linear,18.488
+23,Regressão Linear,18.528
+24,Regressão Linear,18.566
+25,Regressão Linear,17.260
+26,Regressão Linear,17.240
+27,Regressão Linear,17.182
+28,Regressão Linear,17.064
+29,Regressão Linear,16.897
+30,Regressão Linear,16.735
+31,Regressão Linear,16.679
+32,Regressão Linear,16.671
+33,Regressão Linear,16.659
+34,Regressão Linear,16.666
+35,Regressão Linear,16.690
+36,Regressão Linear,16.731
+37,Regressão Linear,16.774
+38,Regressão Linear,16.821
+39,Regressão Linear,16.880
+40,Regressão Linear,16.956
+41,Regressão Linear,16.997
+42,Regressão Linear,17.023
+43,Regressão Linear,17.020
+44,Regressão Linear,16.984
+45,Regressão Linear,16.922
+46,Regressão Linear,16.868
+47,Regressão Linear,16.819
+48,Regressão Linear,16.789
+49,Regressão Linear,16.235
+50,Regressão Linear,16.267
+51,Regressão Linear,16.261
+52,Regressão Linear,16.191
+53,Regressão Linear,16.095
+54,Regressão Linear,16.025
+55,Regressão Linear,16.026
+56,Regressão Linear,16.048
+57,Regressão Linear,16.050
+58,Regressão Linear,16.046
+59,Regressão Linear,16.049
+60,Regressão Linear,16.049
+61,Regressão Linear,16.020
+62,Regressão Linear,16.001
+63,Regressão Linear,16.019
+64,Regressão Linear,16.066
+65,Regressão Linear,16.089
+66,Regressão Linear,16.101
+67,Regressão Linear,16.078
+68,Regressão Linear,16.013
+69,Regressão Linear,15.926
+70,Regressão Linear,15.854
+71,Regressão Linear,15.797
+72,Regressão Linear,15.741
+73,Regressão Linear,15.624
+74,Regressão Linear,15.626
+75,Regressão Linear,15.635
+76,Regressão Linear,15.603
+77,Regressão Linear,15.541
+78,Regressão Linear,15.519
+79,Regressão Linear,15.540
+80,Regressão Linear,15.574
+81,Regressão Linear,15.601
+82,Regressão Linear,15.621
+83,Regressão Linear,15.647
+84,Regressão Linear,15.665
+85,Regressão Linear,15.682
+86,Regressão Linear,15.704
+87,Regressão Linear,15.722
+88,Regressão Linear,15.744
+89,Regressão Linear,15.733
+90,Regressão Linear,15.715
+91,Regressão Linear,15.676
+92,Regressão Linear,15.596
+93,Regressão Linear,15.504
+94,Regressão Linear,15.401
+95,Regressão Linear,15.295
+96,Regressão Linear,15.196
+97,Regressão Linear,15.269
+98,Regressão Linear,15.268
+99,Regressão Linear,15.283
+100,Regressão Linear,15.287
+101,Regressão Linear,15.277
+102,Regressão Linear,15.332
+103,Regressão Linear,15.399
+104,Regressão Linear,15.461
+105,Regressão Linear,15.483
+106,Regressão Linear,15.495
+107,Regressão Linear,15.532
+108,Regressão Linear,15.542
+109,Regressão Linear,15.516
+110,Regressão Linear,15.465
+111,Regressão Linear,15.411
+112,Regressão Linear,15.364
+113,Regressão Linear,15.308
+114,Regressão Linear,15.240
+115,Regressão Linear,15.158
+116,Regressão Linear,15.037
+117,Regressão Linear,14.902
+118,Regressão Linear,14.794
+119,Regressão Linear,14.697
+120,Regressão Linear,14.600
+121,Regressão Linear,15.586
+122,Regressão Linear,15.607
+123,Regressão Linear,15.652
+124,Regressão Linear,15.699
+125,Regressão Linear,15.743
+126,Regressão Linear,15.820
+127,Regressão Linear,15.923
+128,Regressão Linear,15.987
+129,Regressão Linear,15.986
+130,Regressão Linear,15.939
+131,Regressão Linear,15.858
+132,Regressão Linear,15.796
+133,Regressão Linear,15.754
+134,Regressão Linear,15.693
+135,Regressão Linear,15.656
+136,Regressão Linear,15.620
+137,Regressão Linear,15.578
+138,Regressão Linear,15.547
+139,Regressão Linear,15.513
+140,Regressão Linear,15.439
+141,Regressão Linear,15.349
+142,Regressão Linear,15.285
+143,Regressão Linear,15.225
+144,Regressão Linear,15.174
+145,Regressão Linear,15.919
+146,Regressão Linear,15.929
+147,Regressão Linear,15.944
+148,Regressão Linear,15.954
+149,Regressão Linear,15.965
+150,Regressão Linear,15.999
+151,Regressão Linear,16.033
+152,Regressão Linear,16.079
+153,Regressão Linear,16.130
+154,Regressão Linear,16.176
+155,Regressão Linear,16.191
+156,Regressão Linear,16.202
+157,Regressão Linear,16.204
+158,Regressão Linear,16.193
+159,Regressão Linear,16.175
+160,Regressão Linear,16.128
+161,Regressão Linear,16.079
+162,Regressão Linear,16.075
+163,Regressão Linear,16.065
+164,Regressão Linear,16.035
+165,Regressão Linear,15.978
+166,Regressão Linear,15.930
+167,Regressão Linear,15.881
+168,Regressão Linear,15.811
+1,Ridge,24.833
+2,Ridge,24.314
+3,Ridge,23.704
+4,Ridge,23.088
+5,Ridge,22.489
+6,Ridge,21.960
+7,Ridge,21.585
+8,Ridge,21.342
+9,Ridge,21.185
+10,Ridge,21.101
+11,Ridge,21.066
+12,Ridge,21.068
+13,Ridge,21.126
+14,Ridge,21.169
+15,Ridge,21.232
+16,Ridge,21.318
+17,Ridge,21.414
+18,Ridge,21.500
+19,Ridge,21.598
+20,Ridge,21.691
+21,Ridge,21.765
+22,Ridge,21.804
+23,Ridge,21.797
+24,Ridge,21.800
+25,Ridge,19.917
+26,Ridge,19.836
+27,Ridge,19.697
+28,Ridge,19.491
+29,Ridge,19.233
+30,Ridge,18.996
+31,Ridge,18.887
+32,Ridge,18.851
+33,Ridge,18.804
+34,Ridge,18.785
+35,Ridge,18.796
+36,Ridge,18.823
+37,Ridge,18.864
+38,Ridge,18.909
+39,Ridge,18.968
+40,Ridge,19.032
+41,Ridge,19.035
+42,Ridge,18.985
+43,Ridge,18.908
+44,Ridge,18.860
+45,Ridge,18.797
+46,Ridge,18.727
+47,Ridge,18.648
+48,Ridge,18.613
+49,Ridge,17.678
+50,Ridge,17.712
+51,Ridge,17.708
+52,Ridge,17.639
+53,Ridge,17.552
+54,Ridge,17.490
+55,Ridge,17.505
+56,Ridge,17.544
+57,Ridge,17.549
+58,Ridge,17.550
+59,Ridge,17.554
+60,Ridge,17.541
+61,Ridge,17.525
+62,Ridge,17.519
+63,Ridge,17.544
+64,Ridge,17.575
+65,Ridge,17.549
+66,Ridge,17.475
+67,Ridge,17.369
+68,Ridge,17.274
+69,Ridge,17.196
+70,Ridge,17.128
+71,Ridge,17.053
+72,Ridge,16.996
+73,Ridge,16.658
+74,Ridge,16.664
+75,Ridge,16.681
+76,Ridge,16.656
+77,Ridge,16.618
+78,Ridge,16.630
+79,Ridge,16.683
+80,Ridge,16.743
+81,Ridge,16.775
+82,Ridge,16.802
+83,Ridge,16.829
+84,Ridge,16.828
+85,Ridge,16.820
+86,Ridge,16.824
+87,Ridge,16.830
+88,Ridge,16.833
+89,Ridge,16.778
+90,Ridge,16.681
+91,Ridge,16.568
+92,Ridge,16.471
+93,Ridge,16.387
+94,Ridge,16.283
+95,Ridge,16.160
+96,Ridge,16.058
+97,Ridge,16.766
+98,Ridge,16.785
+99,Ridge,16.824
+100,Ridge,16.855
+101,Ridge,16.885
+102,Ridge,16.978
+103,Ridge,17.084
+104,Ridge,17.170
+105,Ridge,17.201
+106,Ridge,17.225
+107,Ridge,17.265
+108,Ridge,17.260
+109,Ridge,17.217
+110,Ridge,17.144
+111,Ridge,17.078
+112,Ridge,17.006
+113,Ridge,16.887
+114,Ridge,16.739
+115,Ridge,16.603
+116,Ridge,16.489
+117,Ridge,16.401
+118,Ridge,16.321
+119,Ridge,16.228
+120,Ridge,16.139
+121,Ridge,17.784
+122,Ridge,17.799
+123,Ridge,17.846
+124,Ridge,17.910
+125,Ridge,17.979
+126,Ridge,18.103
+127,Ridge,18.264
+128,Ridge,18.370
+129,Ridge,18.405
+130,Ridge,18.391
+131,Ridge,18.332
+132,Ridge,18.259
+133,Ridge,18.190
+134,Ridge,18.107
+135,Ridge,18.063
+136,Ridge,18.021
+137,Ridge,17.958
+138,Ridge,17.899
+139,Ridge,17.872
+140,Ridge,17.870
+141,Ridge,17.872
+142,Ridge,17.873
+143,Ridge,17.844
+144,Ridge,17.796
+145,Ridge,18.012
+146,Ridge,17.958
+147,Ridge,17.899
+148,Ridge,17.847
+149,Ridge,17.816
+150,Ridge,17.844
+151,Ridge,17.890
+152,Ridge,17.954
+153,Ridge,18.016
+154,Ridge,18.071
+155,Ridge,18.087
+156,Ridge,18.085
+157,Ridge,18.082
+158,Ridge,18.062
+159,Ridge,18.054
+160,Ridge,18.039
+161,Ridge,18.029
+162,Ridge,18.063
+163,Ridge,18.122
+164,Ridge,18.232
+165,Ridge,18.345
+166,Ridge,18.441
+167,Ridge,18.487
+168,Ridge,18.478
+1,SVR,19.195
+2,SVR,18.377
+3,SVR,17.503
+4,SVR,16.649
+5,SVR,15.927
+6,SVR,15.400
+7,SVR,15.069
+8,SVR,14.905
+9,SVR,14.932
+10,SVR,15.018
+11,SVR,15.122
+12,SVR,15.222
+13,SVR,15.321
+14,SVR,15.396
+15,SVR,15.369
+16,SVR,15.183
+17,SVR,14.880
+18,SVR,14.534
+19,SVR,14.214
+20,SVR,13.935
+21,SVR,13.704
+22,SVR,13.533
+23,SVR,13.384
+24,SVR,13.188
+25,SVR,11.719
+26,SVR,11.462
+27,SVR,11.225
+28,SVR,11.034
+29,SVR,10.906
+30,SVR,10.895
+31,SVR,11.016
+32,SVR,11.211
+33,SVR,11.418
+34,SVR,11.605
+35,SVR,11.744
+36,SVR,11.865
+37,SVR,11.971
+38,SVR,12.105
+39,SVR,12.168
+40,SVR,12.113
+41,SVR,11.910
+42,SVR,11.643
+43,SVR,11.413
+44,SVR,11.184
+45,SVR,10.960
+46,SVR,10.801
+47,SVR,10.689
+48,SVR,10.626
+49,SVR,9.794
+50,SVR,9.807
+51,SVR,9.757
+52,SVR,9.688
+53,SVR,9.671
+54,SVR,9.779
+55,SVR,9.992
+56,SVR,10.272
+57,SVR,10.549
+58,SVR,10.762
+59,SVR,10.904
+60,SVR,11.004
+61,SVR,11.076
+62,SVR,11.207
+63,SVR,11.314
+64,SVR,11.305
+65,SVR,11.158
+66,SVR,10.967
+67,SVR,10.800
+68,SVR,10.629
+69,SVR,10.470
+70,SVR,10.350
+71,SVR,10.275
+72,SVR,10.204
+73,SVR,9.515
+74,SVR,9.465
+75,SVR,9.378
+76,SVR,9.318
+77,SVR,9.293
+78,SVR,9.383
+79,SVR,9.582
+80,SVR,9.825
+81,SVR,10.084
+82,SVR,10.287
+83,SVR,10.452
+84,SVR,10.579
+85,SVR,10.703
+86,SVR,10.882
+87,SVR,11.033
+88,SVR,11.049
+89,SVR,10.927
+90,SVR,10.736
+91,SVR,10.544
+92,SVR,10.353
+93,SVR,10.197
+94,SVR,10.099
+95,SVR,10.067
+96,SVR,10.060
+97,SVR,10.125
+98,SVR,10.118
+99,SVR,10.053
+100,SVR,9.987
+101,SVR,9.949
+102,SVR,10.032
+103,SVR,10.222
+104,SVR,10.447
+105,SVR,10.690
+106,SVR,10.889
+107,SVR,11.073
+108,SVR,11.205
+109,SVR,11.303
+110,SVR,11.437
+111,SVR,11.555
+112,SVR,11.566
+113,SVR,11.449
+114,SVR,11.255
+115,SVR,11.061
+116,SVR,10.891
+117,SVR,10.753
+118,SVR,10.707
+119,SVR,10.726
+120,SVR,10.750
+121,SVR,11.343
+122,SVR,11.466
+123,SVR,11.582
+124,SVR,11.685
+125,SVR,11.846
+126,SVR,12.079
+127,SVR,12.346
+128,SVR,12.618
+129,SVR,12.877
+130,SVR,13.057
+131,SVR,13.150
+132,SVR,13.241
+133,SVR,13.336
+134,SVR,13.474
+135,SVR,13.578
+136,SVR,13.549
+137,SVR,13.392
+138,SVR,13.194
+139,SVR,13.071
+140,SVR,13.029
+141,SVR,13.065
+142,SVR,13.193
+143,SVR,13.321
+144,SVR,13.375
+145,SVR,13.356
+146,SVR,13.314
+147,SVR,13.246
+148,SVR,13.188
+149,SVR,13.192
+150,SVR,13.285
+151,SVR,13.457
+152,SVR,13.716
+153,SVR,13.995
+154,SVR,14.229
+155,SVR,14.386
+156,SVR,14.523
+157,SVR,14.653
+158,SVR,14.809
+159,SVR,14.878
+160,SVR,14.775
+161,SVR,14.558
+162,SVR,14.351
+163,SVR,14.223
+164,SVR,14.195
+165,SVR,14.229
+166,SVR,14.345
+167,SVR,14.450
+168,SVR,14.451
+1,XGBoost,25.917
+2,XGBoost,25.758
+3,XGBoost,25.583
+4,XGBoost,25.456
+5,XGBoost,25.309
+6,XGBoost,25.161
+7,XGBoost,25.067
+8,XGBoost,25.028
+9,XGBoost,24.976
+10,XGBoost,24.950
+11,XGBoost,24.933
+12,XGBoost,24.925
+13,XGBoost,24.942
+14,XGBoost,24.945
+15,XGBoost,24.931
+16,XGBoost,24.964
+17,XGBoost,25.007
+18,XGBoost,25.042
+19,XGBoost,25.068
+20,XGBoost,25.087
+21,XGBoost,25.110
+22,XGBoost,25.148
+23,XGBoost,25.134
+24,XGBoost,25.125
+25,XGBoost,24.304
+26,XGBoost,24.269
+27,XGBoost,24.210
+28,XGBoost,24.169
+29,XGBoost,24.108
+30,XGBoost,24.038
+31,XGBoost,24.028
+32,XGBoost,24.042
+33,XGBoost,24.023
+34,XGBoost,24.023
+35,XGBoost,24.041
+36,XGBoost,24.085
+37,XGBoost,24.110
+38,XGBoost,24.147
+39,XGBoost,24.167
+40,XGBoost,24.212
+41,XGBoost,24.226
+42,XGBoost,24.237
+43,XGBoost,24.213
+44,XGBoost,24.221
+45,XGBoost,24.211
+46,XGBoost,24.217
+47,XGBoost,24.193
+48,XGBoost,24.177
+49,XGBoost,23.849
+50,XGBoost,23.871
+51,XGBoost,23.858
+52,XGBoost,23.818
+53,XGBoost,23.801
+54,XGBoost,23.768
+55,XGBoost,23.764
+56,XGBoost,23.774
+57,XGBoost,23.760
+58,XGBoost,23.750
+59,XGBoost,23.744
+60,XGBoost,23.745
+61,XGBoost,23.712
+62,XGBoost,23.697
+63,XGBoost,23.673
+64,XGBoost,23.682
+65,XGBoost,23.678
+66,XGBoost,23.662
+67,XGBoost,23.635
+68,XGBoost,23.635
+69,XGBoost,23.631
+70,XGBoost,23.628
+71,XGBoost,23.591
+72,XGBoost,23.572
+73,XGBoost,23.269
+74,XGBoost,23.256
+75,XGBoost,23.255
+76,XGBoost,23.260
+77,XGBoost,23.246
+78,XGBoost,23.231
+79,XGBoost,23.237
+80,XGBoost,23.248
+81,XGBoost,23.266
+82,XGBoost,23.268
+83,XGBoost,23.291
+84,XGBoost,23.314
+85,XGBoost,23.327
+86,XGBoost,23.341
+87,XGBoost,23.334
+88,XGBoost,23.331
+89,XGBoost,23.326
+90,XGBoost,23.313
+91,XGBoost,23.299
+92,XGBoost,23.274
+93,XGBoost,23.238
+94,XGBoost,23.226
+95,XGBoost,23.184
+96,XGBoost,23.149
+97,XGBoost,22.921
+98,XGBoost,22.925
+99,XGBoost,22.939
+100,XGBoost,22.976
+101,XGBoost,22.954
+102,XGBoost,22.975
+103,XGBoost,22.998
+104,XGBoost,23.015
+105,XGBoost,23.014
+106,XGBoost,23.014
+107,XGBoost,23.034
+108,XGBoost,23.049
+109,XGBoost,23.037
+110,XGBoost,23.013
+111,XGBoost,22.981
+112,XGBoost,22.930
+113,XGBoost,22.909
+114,XGBoost,22.869
+115,XGBoost,22.830
+116,XGBoost,22.806
+117,XGBoost,22.779
+118,XGBoost,22.768
+119,XGBoost,22.756
+120,XGBoost,22.754
+121,XGBoost,23.228
+122,XGBoost,23.229
+123,XGBoost,23.256
+124,XGBoost,23.297
+125,XGBoost,23.274
+126,XGBoost,23.292
+127,XGBoost,23.355
+128,XGBoost,23.356
+129,XGBoost,23.310
+130,XGBoost,23.245
+131,XGBoost,23.138
+132,XGBoost,23.086
+133,XGBoost,23.059
+134,XGBoost,23.010
+135,XGBoost,22.985
+136,XGBoost,22.972
+137,XGBoost,22.971
+138,XGBoost,22.959
+139,XGBoost,22.952
+140,XGBoost,22.924
+141,XGBoost,22.943
+142,XGBoost,22.952
+143,XGBoost,22.963
+144,XGBoost,22.960
+145,XGBoost,23.003
+146,XGBoost,22.973
+147,XGBoost,22.960
+148,XGBoost,22.993
+149,XGBoost,22.971
+150,XGBoost,22.944
+151,XGBoost,22.979
+152,XGBoost,22.959
+153,XGBoost,22.972
+154,XGBoost,22.980
+155,XGBoost,22.978
+156,XGBoost,22.984
+157,XGBoost,22.999
+158,XGBoost,23.009
+159,XGBoost,23.018
+160,XGBoost,22.997
+161,XGBoost,22.989
+162,XGBoost,22.974
+163,XGBoost,23.008
+164,XGBoost,23.016
+165,XGBoost,23.050
+166,XGBoost,23.069
+167,XGBoost,23.065
+168,XGBoost,23.065
+1,SARIMAX,70.457
+2,SARIMAX,51.062
+3,SARIMAX,39.060
+4,SARIMAX,31.287
+5,SARIMAX,26.295
+6,SARIMAX,23.175
+7,SARIMAX,21.441
+8,SARIMAX,20.721
+9,SARIMAX,20.491
+10,SARIMAX,20.478
+11,SARIMAX,20.535
+12,SARIMAX,20.596
+13,SARIMAX,20.654
+14,SARIMAX,20.712
+15,SARIMAX,20.809
+16,SARIMAX,20.910
+17,SARIMAX,20.999
+18,SARIMAX,21.079
+19,SARIMAX,21.155
+20,SARIMAX,21.220
+21,SARIMAX,21.260
+22,SARIMAX,21.278
+23,SARIMAX,21.273
+24,SARIMAX,21.242
+25,SARIMAX,20.850
+26,SARIMAX,20.266
+27,SARIMAX,19.766
+28,SARIMAX,19.391
+29,SARIMAX,19.138
+30,SARIMAX,18.968
+31,SARIMAX,18.874
+32,SARIMAX,18.824
+33,SARIMAX,18.786
+34,SARIMAX,18.764
+35,SARIMAX,18.752
+36,SARIMAX,18.750
+37,SARIMAX,18.756
+38,SARIMAX,18.761
+39,SARIMAX,18.772
+40,SARIMAX,18.794
+41,SARIMAX,18.801
+42,SARIMAX,18.802
+43,SARIMAX,18.801
+44,SARIMAX,18.800
+45,SARIMAX,18.800
+46,SARIMAX,18.801
+47,SARIMAX,18.801
+48,SARIMAX,18.801
+49,SARIMAX,18.714
+50,SARIMAX,18.583
+51,SARIMAX,18.482
+52,SARIMAX,18.398
+53,SARIMAX,18.342
+54,SARIMAX,18.312
+55,SARIMAX,18.301
+56,SARIMAX,18.299
+57,SARIMAX,18.303
+58,SARIMAX,18.305
+59,SARIMAX,18.306
+60,SARIMAX,18.308
+61,SARIMAX,18.310
+62,SARIMAX,18.312
+63,SARIMAX,18.308
+64,SARIMAX,18.310
+65,SARIMAX,18.311
+66,SARIMAX,18.311
+67,SARIMAX,18.310
+68,SARIMAX,18.309
+69,SARIMAX,18.307
+70,SARIMAX,18.307
+71,SARIMAX,18.307
+72,SARIMAX,18.307
+73,SARIMAX,18.271
+74,SARIMAX,18.206
+75,SARIMAX,18.156
+76,SARIMAX,18.120
+77,SARIMAX,18.099
+78,SARIMAX,18.089
+79,SARIMAX,18.095
+80,SARIMAX,18.100
+81,SARIMAX,18.102
+82,SARIMAX,18.103
+83,SARIMAX,18.103
+84,SARIMAX,18.106
+85,SARIMAX,18.122
+86,SARIMAX,18.132
+87,SARIMAX,18.141
+88,SARIMAX,18.154
+89,SARIMAX,18.159
+90,SARIMAX,18.160
+91,SARIMAX,18.159
+92,SARIMAX,18.158
+93,SARIMAX,18.157
+94,SARIMAX,18.155
+95,SARIMAX,18.155
+96,SARIMAX,18.155
+97,SARIMAX,18.128
+98,SARIMAX,18.104
+99,SARIMAX,18.109
+100,SARIMAX,18.103
+101,SARIMAX,18.102
+102,SARIMAX,18.117
+103,SARIMAX,18.132
+104,SARIMAX,18.140
+105,SARIMAX,18.144
+106,SARIMAX,18.158
+107,SARIMAX,18.189
+108,SARIMAX,18.212
+109,SARIMAX,18.221
+110,SARIMAX,18.222
+111,SARIMAX,18.215
+112,SARIMAX,18.209
+113,SARIMAX,18.211
+114,SARIMAX,18.211
+115,SARIMAX,18.210
+116,SARIMAX,18.209
+117,SARIMAX,18.207
+118,SARIMAX,18.206
+119,SARIMAX,18.206
+120,SARIMAX,18.206
+121,SARIMAX,18.190
+122,SARIMAX,18.195
+123,SARIMAX,18.218
+124,SARIMAX,18.233
+125,SARIMAX,18.253
+126,SARIMAX,18.270
+127,SARIMAX,18.282
+128,SARIMAX,18.267
+129,SARIMAX,18.220
+130,SARIMAX,18.174
+131,SARIMAX,18.123
+132,SARIMAX,18.093
+133,SARIMAX,18.070
+134,SARIMAX,18.046
+135,SARIMAX,18.035
+136,SARIMAX,18.036
+137,SARIMAX,18.038
+138,SARIMAX,18.042
+139,SARIMAX,18.045
+140,SARIMAX,18.047
+141,SARIMAX,18.049
+142,SARIMAX,18.049
+143,SARIMAX,18.049
+144,SARIMAX,18.048
+145,SARIMAX,17.906
+146,SARIMAX,17.690
+147,SARIMAX,17.515
+148,SARIMAX,17.388
+149,SARIMAX,17.291
+150,SARIMAX,17.232
+151,SARIMAX,17.199
+152,SARIMAX,17.179
+153,SARIMAX,17.167
+154,SARIMAX,17.170
+155,SARIMAX,17.185
+156,SARIMAX,17.203
+157,SARIMAX,17.223
+158,SARIMAX,17.241
+159,SARIMAX,17.257
+160,SARIMAX,17.260
+161,SARIMAX,17.260
+162,SARIMAX,17.267
+163,SARIMAX,17.276
+164,SARIMAX,17.284
+165,SARIMAX,17.289
+166,SARIMAX,17.291
+167,SARIMAX,17.291
+168,SARIMAX,17.288
+1,GRU,-6.600
+2,GRU,18.166
+3,GRU,12.046
+4,GRU,11.578
+5,GRU,12.741
+6,GRU,13.599
+7,GRU,13.930
+8,GRU,14.000
+9,GRU,14.048
+10,GRU,14.109
+11,GRU,14.282
+12,GRU,14.532
+13,GRU,14.811
+14,GRU,14.975
+15,GRU,15.079
+16,GRU,15.093
+17,GRU,15.048
+18,GRU,14.851
+19,GRU,14.571
+20,GRU,14.139
+21,GRU,13.565
+22,GRU,12.995
+23,GRU,12.442
+24,GRU,11.909
+25,GRU,11.476
+26,GRU,11.377
+27,GRU,11.473
+28,GRU,11.515
+29,GRU,11.518
+30,GRU,11.491
+31,GRU,11.408
+32,GRU,11.316
+33,GRU,11.212
+34,GRU,11.113
+35,GRU,11.156
+36,GRU,11.269
+37,GRU,11.489
+38,GRU,11.689
+39,GRU,11.897
+40,GRU,12.013
+41,GRU,11.954
+42,GRU,11.772
+43,GRU,11.558
+44,GRU,11.207
+45,GRU,10.705
+46,GRU,10.117
+47,GRU,9.552
+48,GRU,9.114
+49,GRU,8.872
+50,GRU,8.929
+51,GRU,9.108
+52,GRU,9.234
+53,GRU,9.300
+54,GRU,9.365
+55,GRU,9.409
+56,GRU,9.430
+57,GRU,9.446
+58,GRU,9.397
+59,GRU,9.390
+60,GRU,9.453
+61,GRU,9.646
+62,GRU,9.816
+63,GRU,10.004
+64,GRU,10.110
+65,GRU,10.051
+66,GRU,9.911
+67,GRU,9.688
+68,GRU,9.372
+69,GRU,8.874
+70,GRU,8.276
+71,GRU,7.680
+72,GRU,7.166
+73,GRU,6.864
+74,GRU,6.861
+75,GRU,7.139
+76,GRU,7.466
+77,GRU,7.635
+78,GRU,7.821
+79,GRU,8.048
+80,GRU,8.204
+81,GRU,8.305
+82,GRU,8.344
+83,GRU,8.356
+84,GRU,8.449
+85,GRU,8.654
+86,GRU,8.819
+87,GRU,8.971
+88,GRU,9.057
+89,GRU,8.983
+90,GRU,8.823
+91,GRU,8.563
+92,GRU,8.226
+93,GRU,7.749
+94,GRU,7.176
+95,GRU,6.506
+96,GRU,5.943
+97,GRU,5.679
+98,GRU,5.759
+99,GRU,6.074
+100,GRU,6.436
+101,GRU,6.677
+102,GRU,6.986
+103,GRU,7.346
+104,GRU,7.639
+105,GRU,7.787
+106,GRU,7.842
+107,GRU,7.893
+108,GRU,7.971
+109,GRU,8.130
+110,GRU,8.238
+111,GRU,8.342
+112,GRU,8.398
+113,GRU,8.285
+114,GRU,8.095
+115,GRU,7.778
+116,GRU,7.400
+117,GRU,6.976
+118,GRU,6.468
+119,GRU,5.858
+120,GRU,5.283
+121,GRU,5.069
+122,GRU,5.188
+123,GRU,5.601
+124,GRU,6.111
+125,GRU,6.507
+126,GRU,6.963
+127,GRU,7.458
+128,GRU,7.915
+129,GRU,8.234
+130,GRU,8.365
+131,GRU,8.397
+132,GRU,8.448
+133,GRU,8.620
+134,GRU,8.777
+135,GRU,8.842
+136,GRU,8.815
+137,GRU,8.663
+138,GRU,8.406
+139,GRU,8.053
+140,GRU,7.728
+141,GRU,7.399
+142,GRU,6.938
+143,GRU,6.246
+144,GRU,5.557
+145,GRU,5.225
+146,GRU,5.228
+147,GRU,5.507
+148,GRU,5.950
+149,GRU,6.318
+150,GRU,6.746
+151,GRU,7.310
+152,GRU,7.883
+153,GRU,8.362
+154,GRU,8.583
+155,GRU,8.663
+156,GRU,8.649
+157,GRU,8.658
+158,GRU,8.486
+159,GRU,8.041
+160,GRU,7.281
+161,GRU,6.168
+162,GRU,4.671
+163,GRU,2.547
+164,GRU,-0.142
+165,GRU,-2.190
+166,GRU,0.525
+167,GRU,14.380
+168,GRU,-11.705

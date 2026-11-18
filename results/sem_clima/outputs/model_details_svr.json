@@ -1,0 +1,10 @@
+{
+  "selection_fit": {
+    "n_support_vectors": 8558,
+    "n_train": 20000
+  },
+  "final_fit": {
+    "n_support_vectors": 8356,
+    "n_train": 20000
+  }
+}

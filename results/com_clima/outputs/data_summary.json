@@ -1,0 +1,11 @@
+{
+  "solar_records": 4798748,
+  "solar_plants": 302,
+  "solar_start": "2015-07-01 00:00:00",
+  "solar_end": "2026-09-29 23:00:00",
+  "solar_null_values": 960,
+  "weather_points": 50,
+  "weather_states": 26,
+  "weather_start_all_points": "2022-05-22 00:00:00",
+  "weather_end_all_points": "2026-06-30 23:00:00"
+}

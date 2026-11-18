@@ -1,0 +1,9 @@
+,meses_em_1o,posicao_media,pior_posicao
+XGBoost,4,2.25,5.00
+SVR,2,2.42,4.00
+GRU,6,2.58,6.00
+Regressão Linear,0,3.58,5.00
+Ridge,0,5.25,6.00
+SARIMAX,0,5.67,7.00
+Seasonal Naive,0,6.50,8.00
+Persistência,0,7.75,8.00

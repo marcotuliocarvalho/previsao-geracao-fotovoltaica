@@ -1,0 +1,7 @@
+model,set,mean,std,min,max
+GRU,holdout,10.824,1.528,8.208,12.049
+GRU,test,13.069,5.003,7.136,19.180
+SVR,holdout,2.598,0.283,2.411,2.924
+SVR,test,11.948,0.495,11.408,12.381
+XGBoost,holdout,9.866,0.224,9.596,10.101
+XGBoost,test,10.840,0.540,9.901,11.284
