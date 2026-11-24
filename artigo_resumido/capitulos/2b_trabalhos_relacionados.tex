@@ -1,0 +1,22 @@
+\chapter{Trabalhos Relacionados}
+\label{cap:trabalhos}
+
+Este capítulo resume trabalhos que preveem a geração fotovoltaica, agrupados pela fonte de informação e pelo tipo de modelo, e posiciona este estudo em relação a eles.
+
+\section{Previsão baseada em previsão numérica do tempo}
+
+\citet{bacher2009} combinaram previsões de irradiância de NWP com modelos autorregressivos para prever a geração horária de sistemas fotovoltaicos até 36 horas à frente. Eles mostraram que a NWP domina o desempenho a partir de poucas horas de antecedência. \citet{lorenz2009} derivaram a potência de sistemas fotovoltaicos a partir de previsões de irradiância do modelo do ECMWF.
+
+\section{Previsão da geração agregada}
+
+\citet{lorenz2011} estenderam a abordagem anterior à previsão da geração agregada de uma região. Na soma de muitas usinas, os erros locais se compensam em parte, e o erro relativo fica menor que o de uma usina isolada.
+
+\section{Comparação entre métodos estatísticos e de aprendizado de máquina}
+
+\citet{pedro2012} compararam persistência, ARIMA, $k$-vizinhos e redes neurais na previsão de uma usina sem variáveis exógenas, e encontraram ganho das redes neurais sobre a persistência. \citet{persson2017} usaram árvores de regressão com \textit{gradient boosting} para prever vários locais ao mesmo tempo, com resultado superior a modelos de séries temporais em horizontes de 1 a 6 horas.
+
+As revisões de \citet{antonanzas2016} e \citet{yang2022} indicam que métodos de aprendizado de máquina com entradas meteorológicas são o padrão para horizontes de um dia ou mais. Elas também mostram que o resultado das comparações varia muito com o conjunto de dados, o horizonte e a métrica.
+
+\section{Posicionamento deste trabalho}
+
+A maior parte desses estudos trata uma usina ou poucos locais, com horizontes de algumas horas a poucos dias. Este trabalho prevê a geração agregada do Brasil até sete dias à frente, com origem móvel a cada hora. Ele compara oito métodos, de referências ingênuas a uma rede recorrente, no mesmo protocolo, e mede o efeito das variáveis meteorológicas repetindo o estudo sem elas.

@@ -1,0 +1,28 @@
+\chapter{Desenvolvimento}
+\label{cap:desenvolvimento}
+
+\section{Implementação}
+
+O estudo foi implementado em Python 3.12, em um script que executa todas as etapas em sequência, com pandas, scikit-learn, statsmodels, XGBoost e PyTorch. O XGBoost e a GRU foram treinados em uma GPU NVIDIA GeForce RTX 3050; os demais modelos rodam em CPU. Verificações automáticas confirmam que as janelas alvo dos conjuntos não se sobrepõem e que os atributos de 40 origens não mudam quando a série é apagada depois da origem. Cada experimento completo levou de 17 a 27 minutos.
+
+O código é dividido em módulos que seguem a ordem da metodologia: coleta dos dados do ONS e do Open-Meteo, construção da série e da capacidade, divisão temporal, tratamento de anomalias, montagem das amostras, ajuste dos modelos, análises e figuras. Todos os parâmetros do estudo, como datas de corte, grades de hiperparâmetros e sementes, ficam num único arquivo de configuração, e o experimento sem clima é obtido mudando apenas uma opção desse arquivo. A semente aleatória é fixa (42) em todos os modelos.
+
+Todos os modelos seguem a mesma interface: recebem as amostras (origem, antecedência) com os atributos, a geração normalizada e o peso de cada hora, e devolvem a geração normalizada prevista. A previsão é limitada ao intervalo de 0 a 1,3 e multiplicada pela capacidade estimada da hora alvo, o que devolve o valor em MW.
+
+\section{Configuração dos modelos}
+
+As duas referências não têm parâmetros. O sazonal ingênuo repete a geração normalizada da mesma hora uma semana antes do alvo, e a persistência repete a mesma hora do dia mais recente conhecido na origem. Como ambas trabalham na escala normalizada, o crescimento do parque é absorvido pela capacidade da hora alvo.
+
+A regressão linear, o Ridge e a SVR (núcleo RBF) recebem os atributos padronizados pela média e pelo desvio-padrão do treino. A SVR foi ajustada em 20.000 amostras sorteadas do treino, porque seu custo cresce com o quadrado do número de amostras. A grade da SVR fixa $\epsilon = 0{,}01$ e varia $C$ e $\gamma$. O XGBoost usa taxa de aprendizado de 0,03, subamostragem de 80\% das linhas e até 5.000 árvores, com parada antecipada após 200 árvores sem melhora no \textit{holdout}. A grade varia a profundidade (4, 6 e 8) e o peso mínimo por folha.
+
+O SARIMAX tem ordem $(2,0,1)(1,0,1)_{24}$, é ajustado nos últimos 60 dias do conjunto de ajuste e usa como exógenas a radiação direta, a radiação difusa e a temperatura. A radiação global ficou de fora porque é a soma das outras duas, e usar as três deixa os coeficientes não identificáveis. No experimento sem clima, o modelo não tem exógenas e vira um SARIMA. Com os parâmetros fixos, o filtro de Kalman percorre uma vez a linha do tempo e guarda o estado filtrado em cada hora; a previsão de cada origem é obtida propagando esse estado por 168 passos. O resultado é o mesmo da previsão do statsmodels a partir de cada origem, mas calculado de uma vez para milhares de origens. As horas anômalas do treino entram no filtro como valores faltantes.
+
+A GRU recebe, para cada origem, a sequência das 168 horas alvo, e cada passo traz os atributos daquela hora alvo. Como todas as entradas são conhecidas na origem e nenhum valor observado do alvo entra na sequência, a rede pode ser bidirecional sem vazamento. Ela tem duas camadas bidirecionais com 64 unidades, \textit{dropout} de 0,2 e uma camada densa, num total de 123.905 parâmetros, treinados com AdamW (taxa de 0,001), lotes de 64 origens e corte da norma do gradiente em 1. A perda é o erro quadrático médio ponderado, em que as horas anômalas recebem peso zero sem quebrar a sequência. A taxa de aprendizado cai pela metade quando a perda no \textit{holdout} para de melhorar, e o treino para após 15 épocas sem melhora. Nas pontas da sequência ($h = 1$ e $h = 168$), uma das direções ainda não acumulou contexto e o erro sobe; repetir as bordas e incluir um atalho linear por passo foram testados e pioraram o erro médio no \textit{holdout}.
+
+\section{Seleção de hiperparâmetros}
+
+A busca escolheu, em quase todos os modelos, a configuração mais regularizada da grade: XGBoost com profundidade 4 e 96 árvores, SVR com $C = 0{,}03$ e $\gamma = 0{,}003$ e Ridge com $\alpha = 10^5$. Como mostra o Capítulo~\ref{cap:resultados}, o \textit{holdout} tem nível de geração mais baixo que o treino, e modelos mais suaves erram menos nessa mudança. Na GRU, o menor erro de validação ocorreu na época 12.
+
+Para reduzir o custo, a busca avalia cada configuração numa amostra do \textit{holdout} com uma origem a cada 23 horas (cerca de 375 origens espalhadas pelo ano), e só a configuração escolhida é avaliada em todas as origens. No retreino em treino mais \textit{holdout}, o XGBoost usa o número de árvores e a GRU o número de épocas em que a parada antecipada ocorreu, já que não há mais conjunto de validação. As origens do \textit{holdout} entram no retreino com o mesmo passo de 5 horas do treino, e suas anomalias não são removidas.
+
+No XGBoost final com clima, a radiação global responde por 61,6\% do ganho total e a radiação direta, por 26,4\%; o histórico serve sobretudo para ajustar o nível da geração em relação à capacidade estimada.

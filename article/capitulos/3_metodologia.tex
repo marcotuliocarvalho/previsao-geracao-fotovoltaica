@@ -1,0 +1,209 @@
+\chapter{Metodologia}
+\label{cap:metodologia}
+
+Este capítulo descreve as fontes de dados, a construção da série nacional, a estimativa da capacidade, a janela móvel de previsão, os atributos, a divisão temporal, os dois experimentos e o protocolo de avaliação. Em todas as etapas, cada previsão usa só a geração que estaria disponível na sua origem.
+
+\section{Visão geral}
+\label{sec:visao-geral}
+
+A Figura~\ref{fig:fluxograma} resume as etapas do estudo. A geração horária das usinas, obtida no ONS, é somada numa série nacional e dividida por uma capacidade estimada com defasagem de 8 dias. Os dados meteorológicos da reanálise ERA5 são agregados em uma média nacional ponderada pela capacidade de cada estado. A cada hora, uma origem gera 168 amostras, uma por antecedência, com atributos de calendário, de histórico conhecido na origem e, no experimento com clima, meteorológicos. As origens são divididas em treino, \textit{holdout} e teste, de um ano cada. As anomalias do treino recebem peso zero. Os hiperparâmetros de cada modelo são escolhidos no \textit{holdout}, o modelo é retreinado em treino mais \textit{holdout} e avaliado uma única vez no teste. Todo o estudo é repetido sem as variáveis meteorológicas, para medir o efeito do clima, e os resultados passam por testes de Diebold--Mariano e verificações de robustez.
+
+\begin{figure}[htb]
+\centering
+\caption{Fluxograma da metodologia.}
+\label{fig:fluxograma}
+\begin{tikzpicture}[
+  node distance=4mm and 6mm,
+  box/.style={draw, rounded corners, align=left, text width=9.8cm, inner sep=4pt, font=\footnotesize, fill=gray!8},
+  src/.style={box, text width=5.8cm, fill=blue!6},
+  note/.style={draw, dashed, rounded corners, align=left, text width=3.6cm, inner sep=4pt, font=\scriptsize, fill=orange!8},
+  hd/.style={font=\footnotesize\bfseries},
+  arr/.style={-{Stealth[length=2mm]}, thick}
+]
+\node[src] (ons) at (-4.2,0) {{\bfseries Geração do ONS}\\ usina a usina, horária (MW)\\ 157 usinas (302 nomes) e MMGD};
+\node[src] (met) at (2.6,0) {{\bfseries Reanálise ERA5 (Open-Meteo)}\\ 8 variáveis horárias em 50 pontos\\ (D'Hondt por estado + k-means)};
+
+\node[box, anchor=north] (serie) at (-1.6,-1.6) {{\bfseries Série nacional e capacidade}\\
+  soma das usinas, interpolação, negativos $\rightarrow$ 0\\
+  $C_i = 0{,}95\times$ máx.\ 365 d (regras de desligamento e falha)\\
+  defasagem de 8 dias; alvo $y^{\mathrm{norm}}_t = y_t / C(d)$};
+\node[box, below=of serie] (clima) {{\bfseries Clima nacional}\\
+  média ponderada pela capacidade de cada estado\\
+  alinhamento: geração em $t$ recebe clima rotulado $t+1$};
+\node[box, below=of clima] (janela) {{\bfseries Janela móvel de previsão}\\
+  uma origem por hora; alvos $o+1, \dots, o+168$\\
+  cada par (origem, antecedência) é uma amostra (D+1 a D+7)};
+\node[box, below=of janela] (atr) {{\bfseries Atributos (41)}\\
+  calendário (16) \textbullet\ mesma hora do dia (6)\\
+  estado na origem (10) \textbullet\ antecedência (1) \textbullet\ clima (8)};
+\node[box, below=of atr] (div) {{\bfseries Divisão temporal por hora alvo}\\
+  treino 2023--24 (1 origem a cada 5 h) \textbullet\ \textit{holdout} 2024--25\\ teste 2025--26 (um ano cada, sem sobreposição)};
+\node[box, below=of div] (out) {{\bfseries Anomalias no treino}\\
+  regras físicas + Isolation Forest (300 árvores, 1\%)\\
+  89 horas com peso zero no ajuste};
+\node[box, below=of out] (mod) {{\bfseries Modelos}\\
+  referências: sazonal ingênuo, persistência\\
+  Regressão linear, Ridge, SVR, XGBoost, SARIMAX, GRU};
+\node[box, below=of mod] (sel) {{\bfseries Seleção e retreino}\\
+  grade de hiperparâmetros com menor RMSE no \textit{holdout}\\
+  parada antecipada (XGBoost, GRU)\\ retreino em treino + \textit{holdout}};
+\node[box, below=of sel] (aval) {{\bfseries Avaliação no teste}\\
+  RMSE, MAE, MBE, nRMSE, $R^2$, \textit{skill}\\
+  erro por antecedência e hora, estabilidade, energia diária\\
+  Diebold--Mariano (Newey--West) e tercis de céu claro};
+\node[box, below=of aval] (rob) {{\bfseries Verificações de robustez}\\
+  sementes diferentes e demais verificações da Seção~\ref{sec:robustez-metodo}};
+
+\node[note, right=of atr] (vaz) {Teste de vazamento: atributos de 40 origens recalculados com a série apagada após a origem};
+\node[note, right=of sel] (exp) {Estudo executado duas vezes:\\ com clima (41 atributos)\\ sem clima (34 atributos)};
+
+\draw[arr] (ons.south) -- (ons.south |- serie.north);
+\draw[arr] ([xshift=1.4cm]met.south) |- (clima.east);
+\foreach \a/\b in {serie/clima, clima/janela, janela/atr, atr/div, div/out, out/mod, mod/sel, sel/aval, aval/rob}
+  \draw[arr] (\a) -- (\b);
+\draw[dashed] (vaz) -- (atr);
+\draw[arr, dashed] (exp) -- (sel);
+\end{tikzpicture}
+\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+\section{Fontes de dados}
+
+\subsection{Geração do ONS}
+
+A geração vem do conjunto ``Geração por usina em base horária'' do portal de dados abertos do ONS \citep{onsgeracao2026}. A base baixada vai de julho de 2015 a 29 de setembro de 2026, com 4.798.748 linhas de 302 usinas ou conjuntos de usinas e 960 valores nulos. O estudo usa as horas de 30 de junho de 2023 a 30 de junho de 2026, além de um período anterior de aquecimento para a capacidade e os atributos de histórico; os dados posteriores a 30 de junho de 2026 não são usados. Cada linha informa a geração média de uma usina em uma hora, em MW. Os registros incluem as usinas centralizadas e a micro e minigeração distribuída (MMGD) estimada pelo ONS por estado.
+
+Em maio de 2023 a base passou a incluir a MMGD e muitas usinas de uma vez, e o total nacional mais que dobrou em poucos dias (Figura~\ref{fig:capacidade}). Em 1º de maio de 2026, o ONS trocou o nome de quase todas as usinas. Os nomes antigos e novos foram reconectados pelo identificador \texttt{id\_ons} ou, na falta dele, pelo nome normalizado, o que reduziu os 302 nomes a 157 usinas.
+
+\subsection{Dados meteorológicos}
+\label{sec:dados-meteo}
+
+Os dados meteorológicos vêm da API histórica do Open-Meteo \citep{zippenfenig2023}, que fornece a reanálise ERA5. Foram usadas oito variáveis horárias: radiação global de onda curta, radiação direta, radiação difusa, irradiância direta normal, duração do brilho solar, evapotranspiração de referência (FAO), temperatura do ar e um indicador de dia (Sol acima do horizonte).
+
+O clima foi obtido em 50 pontos, escolhidos só com dados anteriores ao \textit{holdout} (até 30 de junho de 2024) e com as usinas do cadastro que entraram em operação antes dessa data. Primeiro, cada um dos 26 estados com geração no ONS nesse período recebeu um ponto, e os demais pontos foram distribuídos pelo método de D'Hondt segundo a capacidade média do estado no treino. Depois, dentro de cada estado, os pontos foram posicionados por k-means sobre as coordenadas das usinas fotovoltaicas do cadastro SIGA da ANEEL, ponderado pela potência de cada usina. O peso de um ponto dentro do estado é a potência do seu grupo.
+
+Cada variável nacional é a média dos 50 pontos ponderada, dia a dia, pela participação do estado na capacidade estimada (Seção~\ref{sec:capacidade}) vezes o peso do ponto no estado. Como a capacidade usada é defasada, os pesos também são conhecidos na origem da previsão. A MMGD só tem o estado como localização.
+
+O Open-Meteo marca na hora $h$ a média do intervalo de $h-1$ a $h$, enquanto o ONS marca na hora $t$ o intervalo de $t$ a $t+1$. Por isso a hora $t$ da geração recebe o clima rotulado $t+1$. No treino, a correlação entre a geração normalizada e a radiação global nas horas de dia foi de 0,98 com esse alinhamento e de 0,88 sem ele.
+
+A reanálise incorpora observações posteriores à hora estimada e, por isso, não estaria disponível na origem de uma previsão. Neste estudo ela é usada em todos os conjuntos, inclusive no \textit{holdout} e no teste, no lugar de uma previsão meteorológica. A escolha é deliberada: com o clima observado, a diferença entre modelos e o efeito do clima não se confundem com o erro de um produto de previsão do tempo, e os erros obtidos são um limite inferior dos erros em operação.
+
+\section{Construção da série horária}
+
+A geração das usinas foi somada em uma série horária nacional. As horas sem registro foram interpoladas no tempo, e valores negativos foram substituídos por zero.
+
+\subsection{Capacidade estimada}
+\label{sec:capacidade}
+
+A capacidade instalada não é publicada em base horária e cresceu muito no período. Ela foi estimada usina a usina com a própria geração. Para cada usina $i$ e cada dia $d$, com dados até $r = d - 8$ dias:
+\begin{itemize}
+\item se a usina não gerou nos últimos 3 dias, ela é considerada desligada e $C_i = 0$;
+\item se o máximo dos últimos 30 dias ficou abaixo de 50\% do máximo dos últimos 365 dias, ela é considerada em falha parcial e $C_i = 0{,}95 \times$ máximo de 30 dias;
+\item nos demais casos, $C_i = 0{,}95 \times$ máximo de 365 dias.
+\end{itemize}
+A capacidade do dia é a soma $C(d) = \sum_i C_i$, e o alvo dos modelos é a geração normalizada $y^{\mathrm{norm}}_t = y_t / C(d)$ (Equação~\ref{eq:fc}).
+
+A janela de 365 dias impede que a capacidade caia no inverno, e as regras de desligamento e de falha parcial fazem ela cair quando uma usina sai de operação. A defasagem de 8 dias garante que a capacidade de qualquer hora prevista já seja conhecida na origem: uma previsão emitida em qualquer hora do dia $d$ alcança no máximo o dia $d+7$, cuja capacidade usa dados até o dia $d-1$, já encerrado. Em contrapartida, uma usina nova só entra na soma oito dias depois de começar a gerar. Como as usinas não atingem o pico ao mesmo tempo, a soma fica acima do pico nacional, e o pico diário normalizado fica tipicamente entre 0,7 e 0,8 (Figura~\ref{fig:capacidade}).
+
+\begin{figure}[htb]
+\centering
+\caption{Pico diário da geração nacional e capacidade estimada (acima) e pico diário da geração normalizada (abaixo), com os períodos de treino, \textit{holdout} e teste.}
+\includegraphics[width=\textwidth]{imgs/fig01_serie_capacidade_divisao.png}
+\label{fig:capacidade}
+\legend{Fonte: elaborado pelo autor com dados do ONS.}
+\end{figure}
+
+\section{Previsão em janela móvel}
+\label{sec:janela}
+
+A previsão é emitida a cada hora. A origem $o$ é a última hora com geração observada, e a previsão cobre as 168 horas seguintes, $o+1, \dots, o+168$. A antecedência de uma hora alvo $t = o + h$ é $h \in \{1, \dots, 168\}$ horas, e o dia de antecedência é $\lceil h/24 \rceil \in \{1, \dots, 7\}$, chamado a seguir de D+1 a D+7. Cada par (origem, antecedência) é uma amostra, com seus próprios atributos e seu próprio alvo. Uma mesma hora alvo aparece em 168 amostras, uma para cada antecedência, e cada uma vê um histórico diferente.
+
+O esquema reproduz um sistema de previsão em operação contínua: a cada nova hora observada, a previsão da semana seguinte é refeita. Ele também permite medir como o erro depende da antecedência em horas e da hora do dia em que a previsão é emitida, o que uma única origem por semana não mostra.
+
+\section{Atributos}
+
+Cada amostra recebe três grupos de atributos.
+
+Da hora alvo $t$ vêm as variáveis meteorológicas e o calendário. As oito variáveis meteorológicas são as listadas na Seção~\ref{sec:dados-meteo}, observadas na própria hora alvo. O calendário tem 16 atributos: seno e cosseno da hora do dia e do dia do ano, cada um com três harmônicos, seno e cosseno do dia da semana e indicadores de sábado e domingo.
+
+Da mesma hora do dia, conhecida na origem, vêm seis atributos. Seja $d = \lceil h/24 \rceil$. São eles a geração normalizada em $t - 24d$ (a mesma hora no dia mais recente conhecido), em $t - 24(d+1)$ e em $t - 168$; a média e o desvio padrão da mesma hora nos sete dias que terminam em $t - 24d$; e um índice de persistência, igual a essa média multiplicada pelo índice da origem descrito a seguir.
+
+Do estado da série na origem vêm dez atributos: a geração normalizada na própria origem; a anomalia da origem, que é a diferença entre esse valor e a média da mesma hora nos sete dias anteriores, na hora da origem e na média das três últimas horas; o índice da origem, razão entre a geração das três últimas horas e a média das mesmas horas nos sete dias anteriores, igual a 1 à noite; a energia e o pico das últimas 24 horas; a média diária da última semana; a razão entre a energia das últimas 24 horas e essa média; e o seno e o cosseno da hora da origem. Por fim, a antecedência $h$ entra como atributo.
+
+O índice da origem resume se o dia corrente está mais claro ou mais nublado que o normal até aquele momento. O índice de persistência projeta essa condição na hora alvo e é útil sobretudo para os modelos lineares, que não conseguem formar o produto entre os dois termos sozinhos.
+
+Os modelos com clima recebem 41 atributos. Todos os atributos de histórico usam só a geração até a origem. Para verificar isso, a implementação recalcula os atributos de 40 origens sorteadas do \textit{holdout} e do teste com a série apagada depois da origem e exige resultados idênticos.
+
+\section{Divisão temporal}
+
+Cada conjunto reúne as origens cuja janela alvo inteira, de 168 horas, cai dentro do seu período. Assim nenhuma hora alvo aparece em dois conjuntos, enquanto os atributos de histórico de uma origem do \textit{holdout} podem usar dados do treino, que são passado. Os períodos de horas alvo são:
+\begin{itemize}
+\item treino: de 30 de junho de 2023 a 30 de junho de 2024 (367 dias, 8.641 origens);
+\item \textit{holdout}: de 1º de julho de 2024 a 30 de junho de 2025 (365 dias, 8.593 origens), usado para escolher hiperparâmetros e para a parada antecipada;
+\item teste: de 1º de julho de 2025 a 30 de junho de 2026 (365 dias, 8.593 origens), usado só na avaliação final.
+\end{itemize}
+
+Os três conjuntos têm um ano cada, e o \textit{holdout} e o teste cobrem todas as estações. Origens vizinhas repetem quase a mesma informação, e o treino com todas as 8.641 origens teria 1,45 milhão de amostras. Por isso o ajuste usa uma origem a cada 5 horas no treino (1.729 origens, 290.472 amostras). A busca de hiperparâmetros avalia cada candidato numa amostra do \textit{holdout} com uma origem a cada 23 horas (374 origens, cerca de 63 mil amostras), e o candidato escolhido é então avaliado em todas as origens do \textit{holdout} (1.443.624 amostras). O teste também é avaliado em todas as origens (1.443.624 amostras), e é sobre ele que são feitas as análises detalhadas do Capítulo~\ref{cap:resultados}. Os passos de 5 e 23 horas não dividem 24, de modo que todas as horas do dia aparecem como origem.
+
+\section{Tratamento de anomalias}
+
+As anomalias foram detectadas só no treino, com dois critérios:
+\begin{itemize}
+\item regras físicas: geração normalizada acima de 1,25, ou acima de 0,05 entre 20~h e 3~h;
+\item Isolation Forest \citep{liu2008isolation}, com 300 árvores e contaminação de 1\%, ajustado sobre a geração normalizada, as radiações global, direta e difusa e o primeiro harmônico da hora do dia e do dia do ano, todos padronizados.
+\end{itemize}
+
+Foram marcadas 89 horas, 1,01\% do treino, todas pelo Isolation Forest (Figura~\ref{fig:outliers}). Nenhuma hora do treino passou de 1,25 vezes a capacidade nem teve geração noturna relevante. As horas marcadas recebem peso zero no ajuste. Na série usada para calcular os atributos de histórico, elas são substituídas pelo valor da mesma hora no dia anterior, para manter a grade horária contínua sem usar valores posteriores à hora substituída. O \textit{holdout} e o teste não são limpos, para que a avaliação reflita os dados como eles chegam.
+
+\begin{figure}[htb]
+\centering
+\caption{Horas de treino marcadas como anômalas: geração normalizada contra radiação global (esquerda) e dias com anomalias ao longo do treino (direita).}
+\includegraphics[width=\textwidth]{imgs/fig04_outliers_treino.png}
+\label{fig:outliers}
+\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+\section{Experimentos com e sem clima}
+
+Para medir o efeito do clima, todo o estudo é executado duas vezes. No experimento com clima, os modelos recebem os 41 atributos. No experimento sem clima, as sete variáveis meteorológicas saem, e ficam 34 atributos: o indicador de dia, que é geometria solar e não clima, o calendário, o histórico e a antecedência. O SARIMAX sem clima vira um SARIMA, sem variáveis exógenas. As duas referências sem parâmetros não usam atributos e dão o mesmo resultado nos dois experimentos, o que serve de controle. Todo o resto é igual: origens, divisão, anomalias, grades de hiperparâmetros e sementes. A diferença de erro entre as duas versões de um modelo mede quanto ele aproveita o clima.
+
+\section{Protocolo de previsão e seleção}
+
+Cada candidato é ajustado nas amostras de treino e prevê a amostra do \textit{holdout}. Os hiperparâmetros com menor RMSE são escolhidos (Tabela~\ref{tab:grades}). O XGBoost e a GRU também usam essa amostra para a parada antecipada. O modelo escolhido prevê todas as origens do \textit{holdout}. Depois, ele é treinado de novo em treino mais \textit{holdout}, com as origens do \textit{holdout} no mesmo passo de 5 horas, com os hiperparâmetros escolhidos e com o número de árvores ou de épocas encontrado na parada antecipada, e prevê todas as origens do teste. A previsão normalizada é limitada ao intervalo $[0;\ 1{,}3]$ e convertida em MW pela capacidade estimada do dia. Como o \textit{holdout} participa da escolha, as métricas nele são levemente otimistas.
+
+\begin{table}[htb]
+\centering
+\caption{Grades de hiperparâmetros avaliadas no \textit{holdout}.}
+\label{tab:grades}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+Modelo & Grade & Candidatos \\
+\midrule
+Sazonal ingênuo & período fixo de 168~h & 1 \\
+Persistência & mesma hora do dia mais recente conhecido & 1 \\
+Regressão linear & sem hiperparâmetros & 1 \\
+Ridge & $\alpha \in \{0{,}01;\ 0{,}1;\ 1;\ 10;\ 100;\ 10^3;\ 3\cdot10^3;\ 10^4;\ 3\cdot10^4;\ 10^5;\ 3\cdot10^5;\ 10^6\}$ & 12 \\
+SVR & $C \in \{0{,}03;\ 0{,}1;\ 0{,}3;\ 1\}$, $\gamma \in \{0{,}01;\ 0{,}003\}$, $\varepsilon = 0{,}01$ & 8 \\
+XGBoost & (prof., peso mín., col.) $\in \{(4, 5, 0{,}8);\ (6, 5, 0{,}8);\ (8, 10, 0{,}7)\}$ & 3 \\
+SARIMAX & ordem fixa $(2,0,1)(1,0,1)_{24}$ & 1 \\
+GRU & configuração fixa & 1 \\
+\bottomrule
+\end{tabular}}
+\legend{Fonte: elaborado pelo autor.}
+\end{table}
+
+\section{Avaliação}
+
+As métricas agregam todos os pares (origem, antecedência) do conjunto, de modo que cada hora alvo entra uma vez por antecedência. Foram calculados, em MW, o RMSE, o MAE e o MBE; o nMAE e o nRMSE, divididos pela capacidade média do período; o erro percentual absoluto médio nas horas de dia (geração acima de 5\% da capacidade); o $R^2$; o erro da energia total; e o \textit{skill} (Equação~\ref{eq:skill}) em relação ao sazonal ingênuo. O erro também foi analisado por antecedência em horas, por dia de antecedência, pela combinação de hora da origem e dia de antecedência, por hora do dia e mês da hora alvo e por tipo de dia.
+
+Três análises aproveitam a janela móvel. A primeira é a estabilidade: a revisão média $|\hat{y}_{t \mid o} - \hat{y}_{t \mid o-1}|$, que mede quanto a previsão de uma mesma hora muda quando a origem avança uma hora, em porcentagem da capacidade. A segunda é a energia diária: com as origens das 23~h, quando o dia anterior já está completo, a energia prevista para cada um dos sete dias seguintes é comparada com a observada. A terceira acompanha a previsão de um mesmo dia emitida a partir de origens cada vez mais próximas.
+
+Como as previsões de origens vizinhas compartilham horas alvo, as perdas são agregadas por dia de origem, uma média sobre 24 origens e 168 horas alvo cada. O teste de Diebold--Mariano é aplicado a essa série diária (359 dias em cada conjunto), com variância de Newey--West de 7 defasagens, porque previsões emitidas até sete dias antes compartilham horas alvo, e com a correção de \citet{harvey1997}. O intervalo de confiança de 95\% do nRMSE vem de um bootstrap em blocos de 7 dias de origem \citep{kunsch1989}, com 500 reamostragens.
+
+Os dias do teste também foram divididos em tercis de um índice de céu claro, a radiação global do dia dividida pela maior radiação diária numa janela de 31 dias centrada nele. Os tercis são chamados de dias nublados, parciais e claros. O índice usa o clima observado e serve só para classificar os dias; não entra em nenhum modelo.
+
+\section{Verificações de robustez}
+\label{sec:robustez-metodo}
+
+Quatro verificações complementam a avaliação. A primeira repete o ajuste dos três modelos estocásticos com sementes diferentes, mantendo os hiperparâmetros escolhidos: cinco sementes na GRU (inicialização e ordem dos lotes) e no XGBoost (subamostragem de linhas e colunas) e três na SVR (amostra de 20.000 pares). As sementes são 42, a do estudo principal, e 1 a 4 (1 e 2 na SVR). Para cada semente, o modelo é ajustado no treino, avaliado no \textit{holdout}, re-treinado em treino e \textit{holdout} e avaliado no teste, como no estudo principal; os hiperparâmetros não são escolhidos de novo. A segunda calcula, para cada par de modelos, a diferença de nRMSE com intervalo de confiança de 95\% por bootstrap em blocos de 7 dias de origem, com 1.000 reamostragens e os mesmos blocos para os dois modelos, e corrige os $p$-valores de Diebold--Mariano para as 28 comparações pelo método de Holm. A terceira conta em quantos meses do teste cada modelo teve o menor erro. A quarta audita o vazamento de dados além das verificações automáticas: refaz a escolha dos pontos de clima com o corte do \textit{holdout}, recalcula a capacidade com a geração apagada depois de sete origens sorteadas confere se a série tinha horas interpoladas, cuja interpolação usaria valores futuros, e refaz o preenchimento de cada hora anômala com a série apagada depois dela. O script de auditoria acompanha o código do estudo.

@@ -1,0 +1,269 @@
+%% Material de estudo para a defesa: roteiro de fala e perguntas da banca
+%% Compilar: latexmk -pdf roteiro_estudo.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{indentfirst}
+
+\definecolor{ufsj}{RGB}{195,59,64}
+\definecolor{destaque}{RGB}{0,82,147}
+\definecolor{cinza}{RGB}{110,110,110}
+
+\titleformat{\section}{\Large\bfseries\color{ufsj}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{ufsj}}{\thesubsection}{0.6em}{}
+\setlength{\parskip}{0.35em}
+
+% Bloco de slide: título, tempo e texto de fala
+\newcommand{\slide}[2]{\subsection*{#1 \hfill{\normalsize\color{cinza}\textmd{#2}}}}
+% O que aparece no slide
+\newcommand{\tela}[1]{\noindent{\small\color{cinza}\textbf{Na tela:} #1}\par}
+
+% Pergunta e resposta
+\newcounter{pergunta}
+\newcommand{\pergunta}[1]{\refstepcounter{pergunta}\par\medskip\noindent{\color{destaque}\bfseries P\thepergunta. #1}\par\nopagebreak}
+\newcommand{\resposta}{\noindent\textbf{R.}~}
+
+\title{\color{ufsj}\bfseries Material de estudo para a defesa\\[0.3em]
+\large Previsão horária de uma semana de geração solar fotovoltaica no Brasil}
+\author{Marco Túlio Moreira Côrtes Carvalho\\
+\small Orientador: Edimilson Batista dos Santos}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent Este material acompanha os slides em \texttt{apresentacao.pdf}. A Parte~1 traz o que falar em cada slide, com tempo sugerido para caber nos 20 minutos da apresentação. Os slides têm pouco texto: números em destaque, figuras e uma frase-chave no rodapé. O detalhe fica na fala. A numeração segue o rodapé dos slides (1/18 a 18/18); capa e páginas de seção não são numeradas. A Parte~2 reúne perguntas que a banca pode fazer, com respostas baseadas no texto do trabalho. Os números citados são os da monografia.
+
+\tableofcontents
+
+\newpage
+\section{Roteiro de fala}
+
+\slide{Capa}{0:20}
+Apresentar-se, dizer o título e o orientador. Frase de abertura: o trabalho compara modelos de previsão da geração solar do Brasil inteiro, hora a hora, para a semana seguinte.
+
+\slide{1. Roteiro}{0:10}
+Passar rápido: introdução, método, resultados e conclusão. Não ler os itens.
+
+\slide{2. Contexto}{1:00}
+\tela{série de geração e capacidade; 20 $\to$ 52~GW; 7 dias; frase ``Mais solar na matriz $\Rightarrow$ mais incerteza para o operador''.}
+Apontar a curva de capacidade: cerca de 20~GW em junho de 2023 e cerca de 52~GW em junho de 2026. O salto em maio de 2023 é a entrada da micro e minigeração distribuída (MMGD) na base do ONS. As faixas coloridas já mostram a divisão em treino, \textit{holdout} e teste. A geração varia com as nuvens e com os cortes de geração do operador. O ONS precisa saber com até sete dias de antecedência quanta energia terá, para planejar o despacho das outras fontes.
+
+\slide{3. Problema}{1:00}
+\tela{quatro rótulos (horária, Brasil, até 168~h, janela móvel); P1 e P2; nota sobre ERA5.}
+Ler os quatro rótulos como uma frase: prever a geração horária agregada do país, com até 168 horas de antecedência, em janela móvel. P1: qual dos oito modelos prevê melhor. P2: quanto o clima reduz o erro; para isso cada modelo roda duas vezes, com e sem as variáveis meteorológicas. Deixar claro já aqui: o clima é o observado (reanálise ERA5), não uma previsão do tempo. Equivale a uma previsão do tempo perfeita, então os erros são um limite inferior do que se teria em operação.
+
+\slide{4. Dados e fluxo}{1:15}
+\tela{diagrama ONS + ERA5 $\to$ 41 atributos $\to$ 8 modelos $\to$ previsão; 302 $\to$ 157; D'Hondt + k-means; 0,88 $\to$ 0,98.}
+Seguir o diagrama da esquerda para a direita. A geração vem do ONS, por usina e em base horária, com usinas centralizadas e a MMGD estimada por estado. Em maio de 2026 o ONS renomeou quase todas as usinas; os nomes foram reconectados e 302 nomes viraram 157 usinas. O clima vem do Open-Meteo (ERA5), oito variáveis horárias em 50 pontos: um por estado, o resto distribuído por D'Hondt segundo a capacidade e posicionado por k-means sobre as usinas do cadastro SIGA da ANEEL. O Open-Meteo marca a hora pelo fim do intervalo e o ONS pelo início; alinhando, a correlação entre geração e radiação sobe de 0,88 para 0,98. Tudo isso vira 41 atributos (34 sem clima), que alimentam os oito modelos.
+
+\slide{5. Capacidade estimada}{1:00}
+\tela{fórmula $y_t / C(d)$; três regras; ``Dados até $d-8$''.}
+A capacidade não é publicada em base horária e cresceu muito, então foi estimada usina a usina pela própria geração. As três regras: sem geração em três dias, zero; em falha parcial, 95\% do máximo de 30 dias; nos demais casos, 95\% do máximo de 365 dias, para não cair no inverno. O alvo é a geração dividida pela capacidade, o que tira o crescimento da série. A defasagem de oito dias garante que a capacidade de qualquer hora prevista já é conhecida na origem: uma previsão emitida em $d$ alcança no máximo $d+7$, cuja capacidade usa dados até $d-1$.
+
+\slide{6. Previsão em janela móvel}{0:50}
+\tela{diagrama de origens sucessivas, cada uma com 168 horas à frente.}
+Apontar a origem $o$ e a barra azul: a previsão das 168 horas seguintes. Uma hora depois sai nova previsão, a partir de $o+1$, como num sistema em operação contínua. Cada par (origem, antecedência) é uma amostra; uma mesma hora alvo é prevista 168 vezes. Isso permite medir o erro por antecedência, de D+1 a D+7.
+
+\slide{7. Atributos e divisão temporal}{1:10}
+\tela{contagem de atributos por grupo (8, 16, 6, 10, 1); barra treino / \textit{holdout} / teste.}
+Linha de cima: 8 de clima da hora alvo, 16 de calendário, 6 com a mesma hora em dias já conhecidos, 10 do estado da série na origem, e a antecedência. Sem clima ficam 34. O histórico usa só dados até a origem, e isso é verificado automaticamente. Barra de baixo: divisão cronológica, um ano cada. Treino de julho de 2023 a junho de 2024, com 89 horas anômalas (1,01\%) removidas por regras físicas e Isolation Forest. \textit{Holdout} para escolher hiperparâmetros. Teste, com 8.593 origens, que não participa de nenhuma escolha.
+
+\slide{8. Modelos e protocolo}{1:00}
+\tela{três grupos de modelos; fluxo do protocolo.}
+Três grupos: referências (sazonal ingênuo semanal e persistência diária), estatísticos (regressão linear, Ridge, SARIMAX) e aprendizado de máquina (SVR, XGBoost, GRU bidirecional). Seguir a seta: hiperparâmetros pelo menor RMSE no \textit{holdout}, re-treino em treino mais \textit{holdout}, previsão de todas as origens do teste. Métricas: nRMSE e nMAE em porcentagem da capacidade, e \textit{skill} contra o sazonal ingênuo. Diferenças testadas por Diebold--Mariano com correção de Holm; intervalos por bootstrap em blocos de 7 dias.
+
+\slide{9. Desempenho no teste}{1:15}
+\tela{nRMSE com intervalo de confiança; 2,88\%, 2,92\%, 2,97\%; $-27$ a $-29$\%.}
+GRU, XGBoost e SVR têm os menores erros: 2,88\%, 2,92\% e 2,97\%, de 27\% a 29\% abaixo do sazonal ingênuo (4,05\%). Depois vêm regressão linear (3,10\%), Ridge (3,25\%) e SARIMAX (3,54\%). Todos os modelos com clima superam as duas referências. Os intervalos dos três melhores se sobrepõem, o que leva ao próximo slide. Se houver tempo: pelo MAE, o XGBoost erra mais porque prevê cerca de 0,7~GW à noite em vez de zero.
+
+\slide{10. Significância (Diebold--Mariano)}{0:45}
+\tela{matriz de $p$-valores; ``GRU = XGB = SVR''; ``Top 3 $>$ RL''; $p \le 0{,}009$.}
+GRU, XGBoost e SVR não diferem entre si: diferenças de 0,03 a 0,09 ponto percentual. Os três são significativamente melhores que a regressão linear, que é melhor que Ridge e SARIMAX. Todos com clima superam o sazonal ingênuo com $p$ corrigido de no máximo 0,009.
+
+\slide{11. Erro por antecedência}{1:10}
+\tela{nRMSE por antecedência em horas; 2,84\% $\to$ 2,94\%; 1,33\%.}
+Com clima observado, o erro quase não cresce na semana: XGBoost de 2,84\% em D+1 a 2,94\% em D+7, porque o clima da hora alvo tem a mesma qualidade em qualquer antecedência. Apontar o início da curva do SARIMAX: 1,33\% com uma hora, contra 2,74\% da SVR, porque o filtro de Kalman atualiza o estado a cada hora. A vantagem some em poucas horas; a partir da sexta, ele fica atrás dos demais com clima. A persistência erra muito de D+2 a D+6, porque copia outro dia da semana.
+
+\slide{12. Efeito do clima}{1:00}
+\tela{(a) nRMSE com e sem clima; (b) ganho por antecedência; 8/8; $-11$ a $-15$\%; até $-19$\%.}
+O clima reduziu o RMSE dos oito modelos, de forma significativa: 11\% a 12\% em XGBoost, SVR e regressão linear, 15\% na GRU, 7\% no Ridge e 4\% no SARIMAX. No painel (a), sem clima (tracejado) o erro cresce porque o histórico envelhece; com clima, fica plano. Por isso, no painel (b), o ganho cresce com a antecedência: no XGBoost, de 4,5\% em D+1 para 12,5\% em D+7. Sem clima, histórico e calendário ainda reduzem o RMSE em até 19\% contra o sazonal ingênuo.
+
+\slide{13. Clima e nebulosidade}{0:45}
+\tela{nMAE por tercil de céu claro; 2,27\% $\to$ 1,50\%.}
+Dias do teste divididos em tercis de um índice de céu claro. Nos nublados, o clima reduziu o nMAE da SVR de 2,27\% para 1,50\%; nos claros, só de 1,91\% para 1,75\%. Os dias nublados são os que o histórico não antecipa; é neles que o clima vale.
+
+\slide{14. Semana mais nublada do teste}{0:40}
+\tela{22 a 28/02/2026, origem 21/02 às 23~h; observado, XGBoost com e sem clima.}
+Exemplo concreto do slide anterior. Sem clima (tracejado), o XGBoost prevê picos de cerca de 37~GW todos os dias, como se o céu fosse claro. Com clima, acompanha os picos menores dos dias nublados, como em 22 e 23 de fevereiro.
+
+\slide{15. Mudança de nível e feriados}{1:10}
+\tela{previsões da Sexta-feira Santa por origem; 1,04 $\to$ 0,95 $\to$ 0,91; +2,5 a +3,5\%; $-15$\%; 294 vs.\ 214~GWh.}
+A geração por unidade de radiação, entre 9~h e 14~h, caiu de 1,04 no treino para 0,95 no \textit{holdout} e 0,91 no teste, com radiação média quase igual. Os modelos aprendem um nível alto demais e superestimam a energia do teste em 2,5\% a 3,5\%. A queda é compatível com mais cortes e com o modo de estimar a capacidade; os dados não separam as causas. O domingo gera cerca de 15\% menos com o mesmo céu. A figura mostra o pior dia, a Sexta-feira Santa de 2026: o XGBoost previu 294~GWh, a geração foi de 214~GWh, e todas as origens previram o mesmo, porque o céu estava claro. O modelo não conhece feriados nem cortes.
+
+\slide{16. Robustez}{0:45}
+\tela{tabela de nRMSE por semente; dois \checkmark.}
+Com cinco sementes, XGBoost e SVR quase não mudam. A GRU varia de 2,88\% a 3,26\%: a semente do estudo foi a melhor das cinco e a única em que a GRU superou XGBoost e SVR. O ganho do clima foi positivo em todas as sementes. A auditoria de vazamento refez pontos de clima, capacidade, atributos e anomalias com a série apagada depois de cada origem, e não encontrou problemas.
+
+\slide{17. Conclusões}{1:00}
+\tela{quatro números: $\approx$ 2,9\%; $-11$ a $-15$\%; 1,33\%; ordem muda.}
+Percorrer da esquerda para a direita. Modelo: XGBoost e SVR no grupo de menor erro, perto de 2,9\%, e estáveis; a GRU só entra com a melhor semente. Clima: 11\% a 15\% menos erro nos melhores, com mais ganho em D+7 e em dias nublados. Primeiras horas: o histórico pesa mais e o SARIMAX lidera em $h=1$. Ponto frágil: a ordem entre os modelos mudou do \textit{holdout} para o teste, por causa da mudança de nível.
+
+\slide{18. Limitações e trabalhos futuros}{0:50}
+\tela{duas listas curtas.}
+Ler em pares, limitação e resposta. Clima observado: usar a previsão meteorológica (NWP) disponível em cada origem. Mudança de nível e um só ano de treino: re-treino periódico. Cortes e feriados: incluir restrições de geração, carga e calendário de feriados. Pontos de clima sobre usinas centralizadas, enquanto a MMGD era 63\% da capacidade no treino. Primeiras horas: combinar SARIMAX com um modelo não linear. GRU: reportar como média de sementes.
+
+\slide{Obrigado}{0:10}
+Agradecer e abrir para perguntas.
+
+\medskip
+\noindent\textbf{Tempo total sugerido:} cerca de 17 minutos, com margem para os 20 minutos da norma.
+
+\subsection*{Apêndice: quando usar cada slide}
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+  \item \textbf{Métricas no \textit{holdout} e no teste:} perguntas sobre a mudança de ordem entre os conjuntos (P sobre \textit{holdout} $\times$ teste, Ridge).
+  \item \textbf{Anomalias no treino:} perguntas sobre Isolation Forest e as 89 horas removidas.
+  \item \textbf{Importância dos atributos:} ``o que os modelos aprenderam?'' (radiação global 61,6\%, direta 26,4\%).
+  \item \textbf{Com e sem clima:} ganho do clima modelo a modelo, no \textit{holdout} e no teste.
+  \item \textbf{Erro mensal e semana de teste:} sazonalidade do erro e exemplo de previsão comum.
+  \item \textbf{Energia diária:} erro na energia do dia (SVR 5,0\% a 5,3\%) e revisão entre origens (XGBoost 0,02\%, GRU 0,15\%).
+\end{itemize}
+
+\newpage
+\section{Perguntas e respostas da banca}
+
+\subsection{Dados e alvo}
+
+\pergunta{Por que usar o clima observado (reanálise) e não uma previsão do tempo?}
+\resposta Para isolar a comparação entre modelos e o efeito do clima do erro de um produto de previsão meteorológica. Com o clima observado, os erros são um limite inferior dos erros em operação, e o ganho do clima é o máximo possível. Com uma previsão do tempo real, o ganho seria menor e cairia com a antecedência. Repetir a avaliação com a previsão disponível em cada origem é o primeiro trabalho futuro.
+
+\pergunta{Então os resultados não valem para a operação?}
+\resposta A ordem dos modelos e os padrões (efeito do domingo, mudança de nível, comportamento nas primeiras horas) valem como diagnóstico. Os valores absolutos de erro e o ganho do clima, não: são o melhor caso. Em operação, o erro cresceria com a antecedência, porque a previsão do tempo piora.
+
+\pergunta{Por que estimar a capacidade em vez de usar a capacidade oficial?}
+\resposta A capacidade não é publicada em base horária e cresceu muito no período. A estimativa usa só a geração já observada, com defasagem de oito dias, o que garante que ela é conhecida na origem de qualquer previsão. Usar a capacidade informada pela ANEEL ou pelo ONS, quando disponível, está nos trabalhos futuros.
+
+\pergunta{Por que a defasagem é de oito dias?}
+\resposta Uma previsão emitida em qualquer hora do dia $d$ alcança no máximo o dia $d+7$. A capacidade de $d+7$ usa dados até $d-1$, já encerrado. Assim nenhuma capacidade usada na previsão depende de geração futura. O custo é que uma usina nova só entra na soma oito dias depois de começar a gerar.
+
+\pergunta{Por que o fator 0,95 e a janela de 365 dias?}
+\resposta A janela de 365 dias impede que a capacidade caia no inverno, quando a geração é menor. As regras de desligamento (três dias sem gerar) e de falha parcial (máximo de 30 dias abaixo de 50\% do máximo anual) fazem a capacidade cair quando a usina sai de operação. Como as usinas não atingem o pico ao mesmo tempo, a soma fica acima do pico nacional, e o pico diário normalizado fica tipicamente entre 0,7 e 0,8.
+
+\pergunta{Por que prever a geração agregada e não por usina ou por estado?}
+\resposta O problema de interesse é a geração nacional disponível para o operador, e a geração agregada é mais suave que a de uma usina isolada, porque as variações locais de nebulosidade se compensam em parte. Prever por estado ou subsistema, com clima local, e somar as previsões está nos trabalhos futuros.
+
+\pergunta{Como os 50 pontos de clima foram escolhidos e qual a limitação disso?}
+\resposta Cada estado recebeu um ponto; os demais foram distribuídos pelo método de D'Hondt segundo a capacidade média do estado no treino. Dentro do estado, os pontos foram posicionados por k-means ponderado pela potência das usinas do cadastro SIGA da ANEEL. A escolha usou só dados anteriores ao \textit{holdout}. A limitação é que o SIGA só traz usinas centralizadas, enquanto a MMGD foi 63\% da capacidade média no treino. Em estados como o Paraná, os pontos ficam sobre poucas usinas centralizadas pequenas e podem não representar onde a MMGD está.
+
+\pergunta{Por que o clima da hora $t$ recebe o rótulo $t+1$?}
+\resposta O Open-Meteo marca na hora $h$ a média do intervalo de $h-1$ a $h$; o ONS marca na hora $t$ o intervalo de $t$ a $t+1$. Com o alinhamento, a correlação entre geração normalizada e radiação global nas horas de dia foi de 0,98, contra 0,88 sem ele.
+
+\subsection{Metodologia}
+
+\pergunta{Por que janela móvel horária e não uma previsão por semana?}
+\resposta Ela reproduz um sistema de previsão em operação contínua e permite medir como o erro depende da antecedência em horas e da hora em que a previsão é emitida. Também permitiu medir a estabilidade, quanto a previsão de uma mesma hora muda quando a origem avança.
+
+\pergunta{Como você garante que não houve vazamento de dados?}
+\resposta Os conjuntos reúnem origens cuja janela alvo inteira cai no período, então nenhuma hora alvo aparece em dois conjuntos. Verificações automáticas recalculam os atributos de 40 origens com a série apagada depois da origem e exigem resultados idênticos. Uma auditoria refez a escolha dos pontos de clima com o corte do \textit{holdout}, recalculou a capacidade com a geração apagada depois de sete origens, verificou que não havia horas interpoladas e refez o preenchimento de cada hora anômala com a série apagada depois dela. Tudo foi idêntico.
+
+\pergunta{Por que um ano para cada conjunto?}
+\resposta Para que \textit{holdout} e teste cubram todas as estações. O custo é ter só um ano de treino, que começa logo depois da inclusão da MMGD; isso aparece nas limitações.
+
+\pergunta{Por que usar uma origem a cada 5 horas no treino?}
+\resposta Origens vizinhas repetem quase a mesma informação, e todas as 8.641 origens do treino dariam 1,45 milhão de amostras. Com uma a cada 5 horas ficam 290.472 amostras. Os passos de 5 e de 23 horas (este na busca de hiperparâmetros) não dividem 24, então todas as horas do dia aparecem como origem. O teste é avaliado em todas as origens.
+
+\pergunta{Por que remover anomalias só do treino?}
+\resposta Para que a avaliação reflita os dados como eles chegam. Limpar o \textit{holdout} ou o teste usaria informação que o modelo não teria em operação. No treino, as 89 horas marcadas recebem peso zero e, no histórico, são substituídas pelo valor da mesma hora no dia anterior, para não usar valores futuros.
+
+\pergunta{Por que o índice de persistência é um atributo, se é produto de outros dois?}
+\resposta Ele multiplica a média da mesma hora pelo índice da origem, projetando na hora alvo se o dia está mais claro ou mais nublado que o normal. É útil sobretudo para os modelos lineares, que não conseguem formar o produto entre dois atributos sozinhos.
+
+\pergunta{Usar uma GRU bidirecional não vaza informação do futuro?}
+\resposta Não, porque a sequência de entrada é a das 168 horas alvo, e todos os atributos dela são conhecidos na origem: clima da hora alvo (observado, por hipótese do estudo), calendário e histórico até a origem. A bidirecionalidade só percorre essas entradas nos dois sentidos; nenhuma geração posterior à origem entra.
+
+\pergunta{Como o SARIMAX prevê milhares de origens sem reajustar?}
+\resposta Os parâmetros ficam fixos. O filtro de Kalman percorre uma vez a linha do tempo e guarda o estado filtrado em cada hora, que usa só a geração até ali. A previsão de cada origem é a propagação desse estado por 168 passos. Num teste com dados sintéticos, o resultado coincidiu com a previsão do statsmodels origem a origem.
+
+\pergunta{Por que a radiação global não entra no SARIMAX?}
+\resposta Ela é a soma da direta e da difusa. Com as três, os coeficientes não são identificáveis. Ficaram direta, difusa e temperatura.
+
+\pergunta{Por que a SVR foi treinada só com 20.000 amostras?}
+\resposta O custo de ajuste da SVR cresce com o quadrado do número de amostras. Mesmo assim ela foi o modelo mais caro na previsão: a previsão de todas as origens do \textit{holdout} levou 720~s, contra menos de 1~s dos demais.
+
+\pergunta{Por que o teste de Diebold--Mariano é feito sobre médias diárias?}
+\resposta Previsões de origens vizinhas compartilham horas alvo, e seus erros são muito correlacionados. As perdas são agregadas por dia de origem (24 origens, 168 horas alvo cada), e a variância usa Newey--West com 7 defasagens, porque previsões emitidas até sete dias antes compartilham horas alvo. Aplica-se a correção de Harvey para amostras pequenas e, entre os 28 pares, a correção de Holm.
+
+\pergunta{Por que bootstrap em blocos de 7 dias?}
+\resposta Reamostrar observações isoladas destrói a autocorrelação e dá intervalos estreitos demais. O bloco deve cobrir o alcance principal da dependência, e o horizonte de previsão é de sete dias.
+
+\pergunta{As métricas no \textit{holdout} são confiáveis?}
+\resposta São levemente otimistas, porque o \textit{holdout} participa da escolha de hiperparâmetros e da parada antecipada. Por isso as análises detalhadas usam o teste, que não participa de nenhuma escolha.
+
+\subsection{Resultados}
+
+\pergunta{Qual modelo você recomendaria?}
+\resposta XGBoost ou SVR. Os dois estão no grupo de menor erro, empatados com a GRU, e são estáveis em relação à semente. Entre eles, o XGBoost é mais barato e revisa menos a previsão entre origens (0,018\% da capacidade, contra cerca de 0,07\% da SVR); a SVR tem menor MAE e o menor erro na energia diária. A GRU não pode ser recomendada pela posição, porque o resultado veio da melhor de cinco sementes.
+
+\pergunta{Se a GRU teve o menor erro, por que não é a melhor?}
+\resposta Porque esse resultado depende da semente. Nas cinco sementes, o nRMSE da GRU no teste variou de 2,88\% a 3,26\%, com média de 3,06\%, que fica entre a SVR e a regressão linear. A semente 42 foi a melhor e a única em que a GRU superou XGBoost e SVR. Além disso, a diferença para XGBoost e SVR não é significativa.
+
+\pergunta{Por que a GRU é tão sensível à semente?}
+\resposta Um ano de treino é pouco para a rede, e a parada antecipada ocorreu muito cedo (melhor época de validação 12, com clima). Isso é coerente com alta variância entre inicializações. Como trabalho futuro, reportar a GRU como média de sementes ou de um conjunto de redes.
+
+\pergunta{Por que o XGBoost tem RMSE baixo e MAE alto?}
+\resposta À noite ele prevê cerca de 0,7~GW em vez de zero. Seu nMAE às 21~h é de 1,36\%, contra 0,02\% do sazonal ingênuo. São erros pequenos e frequentes, que pesam no MAE e pouco no RMSE. Zerar a previsão nas horas sem Sol resolveria; está nos trabalhos futuros.
+
+\pergunta{Por que o erro quase não cresce com a antecedência?}
+\resposta Porque o clima da hora alvo é o observado, com a mesma qualidade em qualquer antecedência. O que envelhece é o histórico, que pesa pouco quando o clima está presente. Sem clima, o erro cresce ao longo da semana. Com previsão do tempo real, cresceria também com clima.
+
+\pergunta{Por que o SARIMAX é tão bom com uma hora e ruim depois?}
+\resposta O filtro de Kalman atualiza o estado a cada hora observada, e a hora seguinte se parece muito com a atual: nRMSE de 1,33\% em $h=1$. A vantagem acaba rápido (2,70\% com 3 horas, 3,33\% com 6). Os modelos tabulares recebem o estado da origem, mas, ajustados sobre todas as antecedências juntas, aproveitam pouco essa informação nas primeiras horas. Na operação, o atraso dos dados do ONS reduziria essa vantagem.
+
+\pergunta{Por que a persistência diária é pior que o sazonal ingênuo, se usa dados mais recentes?}
+\resposta Por causa do dia da semana. O sazonal ingênuo repete a mesma hora da semana anterior, então compara domingo com domingo. A persistência, de D+2 a D+6, copia a geração de outro dia da semana. Em D+1 ela é melhor (3,84\% contra 4,05\%), e em D+7 as duas regras coincidem.
+
+\pergunta{Por que os domingos geram menos?}
+\resposta Entre 9~h e 14~h, o domingo gerou cerca de 15\% menos por unidade de radiação que um dia útil, com radiação média praticamente igual. Isso é compatível com cortes de geração em dias de carga baixa, mas o trabalho não usou os dados de restrição do ONS para confirmar. O calendário dos modelos tem indicadores de sábado e domingo, mas não de feriados.
+
+\pergunta{O que explica a mudança de nível entre os anos?}
+\resposta A geração normalizada por unidade de radiação caiu de 1,04 no treino para 0,91 no teste, com radiação média quase igual. A queda é compatível com o aumento dos cortes de geração e com o modo como a capacidade é estimada, mas os dados do estudo não permitem separar as duas causas. Nos primeiros meses do treino, logo após a inclusão da MMGD, a razão chegou a 1,23.
+
+\pergunta{Por que a ordem dos modelos mudou entre \textit{holdout} e teste?}
+\resposta O \textit{holdout} sofreu mais com a mudança de nível, porque os modelos foram ajustados só com o primeiro ano e superestimaram a energia em 4,9\% a 6,3\%. As diferenças no \textit{holdout} refletem, em boa parte, quanto cada modelo sofre com essa mudança. O \textit{holdout} também tem dias atípicos não limpos, como 9 de novembro de 2024, com pico de 10,2~GW contra 26 a 28~GW nos dias vizinhos.
+
+\pergunta{Por que o Ridge ficou pior que a regressão linear no teste?}
+\resposta A busca no \textit{holdout} escolheu $\alpha = 10^5$, a configuração mais regularizada, porque modelos mais suaves erravam menos na mudança de nível do \textit{holdout}. No teste essa escolha não se repetiu. É um exemplo de como a mudança de nível afetou a seleção de hiperparâmetros.
+
+\pergunta{Por que o SARIMAX ganha pouco com o clima?}
+\resposta Ele usa as variáveis exógenas de forma linear e seu componente sazonal, com autorregressivo sazonal igual a 1,00, repete o perfil dos dias anteriores. A redução do RMSE com clima foi de 3,7\%.
+
+\pergunta{Os hiperparâmetros ficaram na borda da grade. Isso é um problema?}
+\resposta A SVR e o XGBoost ficaram na borda, então valores fora da grade podem ser um pouco melhores no \textit{holdout}. No XGBoost, as três configurações ficaram a menos de 4\% uma da outra, então o efeito esperado é pequeno. Está registrado nas limitações.
+
+\pergunta{O que os modelos aprenderam?}
+\resposta No XGBoost com clima, a radiação global responde por 61,6\% do ganho e a direta por 26,4\%; o histórico serve sobretudo para ajustar o nível. Sem clima, a média da mesma hora e o índice de persistência somam 84,4\%. No Ridge, o coeficiente do domingo é negativo, coerente com a menor geração aos domingos.
+
+\subsection{Perguntas gerais}
+
+\pergunta{Qual a principal contribuição do trabalho?}
+\resposta Uma comparação de oito modelos sob um protocolo temporal comum, sem vazamento, para a geração fotovoltaica agregada do Brasil incluindo a MMGD, com medida explícita do efeito do clima e verificações de robustez (significância, sementes, auditoria). E o diagnóstico de fenômenos que limitam a previsão: mudança de nível, domingos e feriados.
+
+\pergunta{O que você faria diferente?}
+\resposta Usaria a previsão meteorológica disponível em cada origem, incluiria dados de restrição de geração e um calendário de feriados, avaliaria em várias janelas de treino para ver quanto a ordem dos modelos depende do ano do \textit{holdout}, e reportaria a GRU como média de sementes.
+
+\pergunta{Quanto tempo leva para rodar?}
+\resposta Cada experimento completo (com ou sem clima) levou de 17 a 27 minutos. XGBoost e GRU rodaram numa GPU NVIDIA GeForce RTX 3050 de 6~GB, e os demais em CPU.
+
+\pergunta{O trabalho é reprodutível?}
+\resposta Sim. Um script executa todas as etapas em sequência, todas as decisões (datas, passos, regras de capacidade, grades, sementes) ficam num arquivo de configuração, e as sementes foram fixadas. A análise de sementes, executada em outro processo, reproduziu com a semente 42 o RMSE do estudo principal com diferença menor que 0,001~MW.
+
+\end{document}

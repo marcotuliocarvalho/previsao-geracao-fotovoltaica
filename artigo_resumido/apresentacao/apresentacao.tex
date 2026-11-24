@@ -1,0 +1,504 @@
+%% Apresentação de defesa (versão resumida) — Monografia (POC II)
+%% Bacharelado em Ciência da Computação — UFSJ
+%% Compilar: latexmk -pdf apresentacao.tex
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[brazil]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing,calc}
+\usepackage{appendixnumberbeamer}
+
+\usetheme[progressbar=frametitle,numbering=fraction,sectionpage=progressbar]{metropolis}
+
+% ---------------- Identidade visual ----------------
+\definecolor{ufsjazul}{RGB}{195,59,64}  % vermelho institucional UFSJ (logo oficial)
+\definecolor{ufsjazulclaro}{RGB}{225,140,143}
+\definecolor{destaque}{RGB}{0,82,147}
+\definecolor{cinzatexto}{RGB}{60,60,60}
+
+\setbeamercolor{frametitle}{bg=ufsjazul,fg=white}
+\setbeamercolor{progress bar}{fg=destaque,bg=ufsjazulclaro!30}
+\setbeamercolor{alerted text}{fg=destaque}
+\setbeamercolor{normal text}{fg=cinzatexto,bg=white}
+\setbeamercolor{structure}{fg=ufsjazul}
+\setbeamercolor{block title}{bg=ufsjazul!12,fg=ufsjazul}
+\setbeamercolor{block body}{bg=ufsjazul!4}
+\setbeamerfont{caption}{size=\scriptsize}
+\setbeamertemplate{caption}{\raggedright\insertcaption\par}
+
+\graphicspath{{../imgs/}}
+
+% Rodapé de fonte (padrão ABNT para figuras)
+\newcommand{\fonte}[1]{\par\vspace{1pt}{\tiny\color{gray}Fonte: #1}}
+
+% Número em destaque: \kpi{valor}{rótulo}
+\newcommand{\kpi}[2]{{\centering{\color{destaque}\bfseries\Large #1}\par\vspace{1pt}{\scriptsize #2}\par\vspace{0.7em}}}
+\newcommand{\kpip}[2]{{\centering{\color{destaque}\bfseries\large #1}\par\vspace{1pt}{\scriptsize #2}\par\vspace{0.5em}}}
+
+% Mensagem principal do slide, fixa no rodapé
+\newcommand{\msg}[1]{\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=south,fill=ufsjazul!10,text=ufsjazul,font=\small\bfseries,
+    inner xsep=10pt,inner ysep=4pt,rounded corners=2pt]
+    at ([yshift=0.32cm]current page.south) {#1};
+\end{tikzpicture}}
+
+% ---------------- Dados do trabalho ----------------
+\title{Previsão horária de uma semana de geração solar fotovoltaica no Brasil}
+\subtitle{Trabalho de Conclusão de Curso --- Projeto Orientado em Computação II}
+\author{Marco Túlio Moreira Côrtes Carvalho}
+\newcommand{\orientador}{Prof. Edimilson Batista dos Santos}
+\institute{Universidade Federal de São João del-Rei --- UFSJ\\
+  Departamento de Ciência da Computação --- DCOMP\\
+  Bacharelado em Ciência da Computação}
+\date{São João del-Rei, \today}
+
+% Capa própria: fundo institucional com logomarca
+\newcommand{\capa}{%
+\begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[ufsjazul] (current page.south west) rectangle (current page.north east);
+    \fill[white!85] ([yshift=1.55cm]current page.south west) rectangle ([yshift=1.62cm]current page.south east);
+    \node[anchor=north east,inner sep=0pt] at ([xshift=-0.6cm,yshift=-0.35cm]current page.north east)
+      {\includegraphics[width=2.4cm]{ufsj-logo.png}};
+    \node[anchor=north west,text width=11cm,align=left,inner sep=0pt]
+      at ([xshift=0.9cm,yshift=-0.9cm]current page.north west)
+      {\color{white!80}\scriptsize\insertinstitute};
+    \node[anchor=west,text width=12.2cm,align=left,inner sep=0pt]
+      at ([xshift=0.9cm,yshift=0.55cm]current page.west)
+      {\color{white}\bfseries\LARGE\inserttitle\\[8pt]
+       \normalfont\normalsize\color{white!75}\insertsubtitle};
+    \node[anchor=south west,text width=12cm,align=left,inner sep=0pt]
+      at ([xshift=0.9cm,yshift=1.95cm]current page.south west)
+      {\color{white}\small\textbf{Aluno:} \insertauthor\\[2pt]
+       \textbf{Orientador:} \orientador};
+    \node[anchor=south west,inner sep=0pt]
+      at ([xshift=0.9cm,yshift=0.6cm]current page.south west)
+      {\color{white!80}\scriptsize\insertdate};
+  \end{tikzpicture}
+\end{frame}}
+
+\begin{document}
+
+\capa
+
+% =====================================================================
+\begin{frame}{Roteiro}
+  \tableofcontents
+\end{frame}
+
+% =====================================================================
+\section{Introdução}
+
+\begin{frame}{Contexto}
+  \begin{columns}[c]
+    \begin{column}{0.68\textwidth}
+      \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{fig01_serie_capacidade_divisao.png}
+      \fonte{elaborado pelo autor com dados do ONS.}
+    \end{column}
+    \begin{column}{0.30\textwidth}
+      \kpi{20 $\to$ 52 GW}{capacidade solar\\jun/2023 $\to$ jun/2026}
+      \kpi{7 dias}{antecedência exigida pelo ONS}
+    \end{column}
+  \end{columns}
+  \msg{Mais solar na matriz $\Rightarrow$ mais incerteza para o operador}
+\end{frame}
+
+\begin{frame}{Problema}
+  \centering
+  \begin{tikzpicture}[tag/.style={draw=ufsjazul,fill=ufsjazul!8,rounded corners=3pt,
+      minimum width=2.6cm,minimum height=0.9cm,font=\small\bfseries,text=ufsjazul}]
+    \node[tag] (a) {Horária};
+    \node[tag,right=0.3cm of a] (b) {Brasil (agregado)};
+    \node[tag,right=0.3cm of b] (c) {até 168 h};
+    \node[tag,right=0.3cm of c] (d) {Janela móvel};
+  \end{tikzpicture}
+  \vspace{1.2em}
+
+  \begin{columns}[T]
+    \begin{column}{0.45\textwidth}
+      \begin{block}{P1 --- Modelo}
+        Melhor entre \textbf{8 modelos}?
+      \end{block}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{block}{P2 --- Clima}
+        Quanto o clima reduz o erro?
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{1em}
+  {\small Clima observado (ERA5) $\Rightarrow$ erro = \alert{limite inferior}}
+  \msg{Comparar modelos e medir o valor do clima}
+\end{frame}
+
+% =====================================================================
+\section{Método}
+
+\begin{frame}{Dados e fluxo}
+  \centering
+  \begin{tikzpicture}[>=Stealth,
+      box/.style={draw=ufsjazul,fill=ufsjazul!8,rounded corners=3pt,align=center,
+        minimum width=2.8cm,minimum height=1.3cm,font=\small},
+      saida/.style={box,draw=destaque,fill=destaque!10}]
+    \node[box] (ons) {\textbf{ONS}\\157 usinas\\2023--2026};
+    \node[box,below=0.4cm of ons] (era) {\textbf{ERA5}\\50 pontos\\8 variáveis};
+    \node[box,anchor=west] (feat) at ($(ons.east)!0.5!(era.east)+(0.9cm,0)$) {\textbf{41 atributos}\\(34 sem clima)};
+    \node[box,right=0.6cm of feat] (mod) {\textbf{8 modelos}};
+    \node[saida,right=0.6cm of mod] (prev) {\textbf{Previsão}\\$h = 1 \dots 168$};
+    \draw[->,thick] (ons.east) -- (feat.west);
+    \draw[->,thick] (era.east) -- (feat.west);
+    \draw[->,thick] (feat) -- (mod);
+    \draw[->,thick] (mod) -- (prev);
+  \end{tikzpicture}
+  \vspace{1.2em}
+
+  \begin{columns}[T]
+    \begin{column}{0.3\textwidth}\kpip{302 $\to$ 157}{nomes $\to$ usinas}\end{column}
+    \begin{column}{0.3\textwidth}\kpip{D'Hondt + k-means}{escolha dos pontos}\end{column}
+    \begin{column}{0.3\textwidth}\kpip{0,88 $\to$ 0,98}{correlação após alinhar hora}\end{column}
+  \end{columns}
+  \msg{Toda informação usada é conhecida na origem da previsão}
+\end{frame}
+
+\begin{frame}{Capacidade estimada}
+  \centering
+  \vspace{0.5em}
+  {\LARGE $y^{\mathrm{norm}}_t = \dfrac{y_t}{C(d)}$}
+  \vspace{1.2em}
+
+  \begin{columns}[T]
+    \begin{column}{0.3\textwidth}\kpip{0}{sem geração em 3 dias}\end{column}
+    \begin{column}{0.3\textwidth}\kpip{0,95 $\times$ máx 30 d}{falha parcial}\end{column}
+    \begin{column}{0.3\textwidth}\kpip{0,95 $\times$ máx 365 d}{demais}\end{column}
+  \end{columns}
+  \vspace{0.6em}
+  \begin{block}{}
+    \centering Dados até \alert{$d-8$} $\Rightarrow$ $C(d)$ conhecida na origem
+  \end{block}
+  \msg{Normalizar retira da série o crescimento da capacidade}
+\end{frame}
+
+\begin{frame}{Previsão em janela móvel}
+  \centering
+  \begin{tikzpicture}[x=0.5cm,y=0.5cm,>=Stealth]
+    \draw[->,thick] (0,0) -- (25,0) node[below left]{\scriptsize tempo (h)};
+    \fill[ufsjazul!20] (0,0.2) rectangle (6,1.0);
+    \node at (3,0.6) {\scriptsize histórico};
+    \draw[ufsjazul,very thick] (6,-0.3) -- (6,4.2);
+    \node[below] at (6,-0.3) {\small $o$};
+    \fill[destaque!35] (6,0.2) rectangle (22,1.0);
+    \node at (14,0.6) {\scriptsize previsão $o+1,\dots,o+168$};
+    \fill[ufsjazul!20] (0,1.6) rectangle (7,2.4);
+    \draw[ufsjazul,very thick] (7,1.4) -- (7,2.6);
+    \fill[destaque!35] (7,1.6) rectangle (23,2.4);
+    \node at (15,2.0) {\scriptsize origem $o+1$};
+    \fill[ufsjazul!20] (0,3.0) rectangle (8,3.8);
+    \draw[ufsjazul,very thick] (8,2.8) -- (8,4.0);
+    \fill[destaque!35] (8,3.0) rectangle (24,3.8);
+    \node at (16,3.4) {\scriptsize origem $o+2$ \dots};
+    \draw[decorate,decoration={brace,mirror,amplitude=5pt}] (6,-1.1) -- (22,-1.1)
+      node[midway,below=6pt]{\small $h \in \{1,\dots,168\}$ \;$\Rightarrow$\; D+1 \dots D+7};
+  \end{tikzpicture}
+  \vspace{0.8em}
+
+  {\small 1 amostra = (origem, antecedência)}
+  \msg{Cada hora observada gera nova previsão da semana seguinte}
+\end{frame}
+
+\begin{frame}{Atributos e divisão temporal}
+  \centering
+  \begin{columns}[T]
+    \begin{column}{0.18\textwidth}\kpip{8}{clima}\end{column}
+    \begin{column}{0.18\textwidth}\kpip{16}{calendário}\end{column}
+    \begin{column}{0.18\textwidth}\kpip{6}{mesma hora}\end{column}
+    \begin{column}{0.18\textwidth}\kpip{10}{estado na origem}\end{column}
+    \begin{column}{0.18\textwidth}\kpip{1}{antecedência $h$}\end{column}
+  \end{columns}
+  \vspace{1em}
+
+  \begin{tikzpicture}[seg/.style={minimum height=0.9cm,font=\small\bfseries,text=white,inner sep=0pt}]
+    \node[seg,fill=ufsjazul!60,minimum width=3.8cm,anchor=west] (tr) at (0,0) {Treino};
+    \node[seg,fill=ufsjazul,minimum width=3.8cm,anchor=west] (ho) at (tr.east) {\textit{Holdout}};
+    \node[seg,fill=destaque,minimum width=3.8cm,anchor=west] (te) at (ho.east) {Teste};
+    \node[below=2pt of tr,font=\scriptsize] {07/23 -- 06/24};
+    \node[below=2pt of ho,font=\scriptsize] {07/24 -- 06/25};
+    \node[below=2pt of te,font=\scriptsize] {07/25 -- 06/26};
+    \node[above=2pt of tr,font=\scriptsize] {89 h anômalas removidas};
+    \node[above=2pt of ho,font=\scriptsize] {hiperparâmetros};
+    \node[above=2pt of te,font=\scriptsize] {8.593 origens};
+  \end{tikzpicture}
+  \msg{O teste não participa de nenhuma escolha}
+\end{frame}
+
+\begin{frame}{Modelos e protocolo}
+  \centering
+  \begin{tikzpicture}[grp/.style={draw=ufsjazul,fill=ufsjazul!6,rounded corners=3pt,
+      align=center,minimum width=3.9cm,minimum height=2.2cm,font=\small}]
+    \node[grp] (r) {\textbf{Referências}\\[3pt]Sazonal ingênuo\\Persistência};
+    \node[grp,right=0.4cm of r] (e) {\textbf{Estatísticos}\\[3pt]Regressão linear\\Ridge\\SARIMAX};
+    \node[grp,right=0.4cm of e,draw=destaque,fill=destaque!8] (m) {\textbf{Aprendizado de máquina}\\[3pt]SVR\\XGBoost\\GRU};
+  \end{tikzpicture}
+  \vspace{1.2em}
+
+  \begin{tikzpicture}[>=Stealth,st/.style={font=\small,align=center}]
+    \node[st] (a) {menor RMSE\\no \textit{holdout}};
+    \node[st,right=0.9cm of a] (b) {re-treino\\treino + \textit{holdout}};
+    \node[st,right=0.9cm of b] (c) {teste\\todas as origens};
+    \node[st,right=0.9cm of c] (d) {nRMSE $\cdot$ nMAE $\cdot$ \textit{skill}\\DM + Holm $\cdot$ bootstrap};
+    \draw[->,thick] (a) -- (b); \draw[->,thick] (b) -- (c); \draw[->,thick] (c) -- (d);
+  \end{tikzpicture}
+  \msg{Mesmo protocolo para os oito modelos}
+\end{frame}
+
+% =====================================================================
+\section{Resultados}
+
+\begin{frame}{Desempenho no teste}
+  \begin{columns}[c]
+    \begin{column}{0.66\textwidth}
+      \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{fig25_nrmse_intervalo_confianca.png}
+      \fonte{elaborado pelo autor.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \kpi{2,88\%}{GRU (nRMSE)}
+      \kpi{2,92\%}{XGBoost}
+      \kpi{2,97\%}{SVR}
+      \kpi{$-$27 a $-$29\%}{vs.\ sazonal ingênuo (4,05\%)}
+    \end{column}
+  \end{columns}
+  \msg{Aprendizado de máquina com clima tem o menor erro}
+\end{frame}
+
+\begin{frame}{Significância (Diebold--Mariano)}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{fig18_diebold_mariano.png}
+      \fonte{elaborado pelo autor.}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \kpi{GRU = XGB = SVR}{empate estatístico}
+      \kpi{Top 3 $>$ RL}{RL $>$ Ridge, SARIMAX}
+      \kpi{$p \le 0{,}009$}{todos com clima $>$ sazonal ingênuo}
+    \end{column}
+  \end{columns}
+  \msg{Três melhores estatisticamente empatados}
+\end{frame}
+
+\begin{frame}{Erro por antecedência}
+  \begin{columns}[c]
+    \begin{column}{0.66\textwidth}
+      \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{fig10_erro_por_antecedencia.png}
+      \fonte{elaborado pelo autor.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \kpi{2,84\% $\to$ 2,94\%}{XGBoost, D+1 $\to$ D+7}
+      \kpi{1,33\%}{SARIMAX em $h=1$}
+      \kpi{poucas horas}{duração da vantagem do SARIMAX}
+    \end{column}
+  \end{columns}
+  \msg{Com clima observado, erro quase constante na semana}
+\end{frame}
+
+\begin{frame}{Efeito do clima}
+  \begin{columns}[c]
+    \begin{column}{0.66\textwidth}
+      \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{figC5_ganho_clima_por_antecedencia.png}
+      \fonte{elaborado pelo autor.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \kpi{8 / 8}{modelos melhoram com clima}
+      \kpi{$-$11 a $-$15\%}{RMSE nos melhores}
+      \kpi{$\nearrow$}{ganho cresce com $h$}
+      \kpi{até $-$19\%}{só histórico, sem clima}
+    \end{column}
+  \end{columns}
+  \msg{Clima reduz o erro de todos os modelos}
+\end{frame}
+
+\begin{frame}{Clima e nebulosidade}
+  \begin{columns}[c]
+    \begin{column}{0.66\textwidth}
+      \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{figC2_erro_por_nebulosidade.png}
+      \fonte{elaborado pelo autor.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \kpi{2,27\% $\to$ 1,50\%}{SVR em dias nublados}
+      \kpi{pequeno}{ganho em dias claros}
+    \end{column}
+  \end{columns}
+  \msg{Clima vale mais nos dias que o histórico não antecipa}
+\end{frame}
+
+\begin{frame}{Semana mais nublada do teste}
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.66\textheight,keepaspectratio]{figC4_semana_nublada.png}
+  \fonte{elaborado pelo autor.}
+  \msg{Sem clima, o modelo supõe céu claro e superestima}
+\end{frame}
+
+\begin{frame}{Mudança de nível e feriados}
+  \begin{columns}[c]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{fig24_evolucao_previsao_dia.png}
+      \fonte{elaborado pelo autor.}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \kpip{1,04 $\to$ 0,95 $\to$ 0,91}{geração / radiação por ano}
+      \kpip{+2,5 a +3,5\%}{superestimação das regressões}
+      \kpip{$-$15\%}{domingo, mesmo céu}
+      \kpip{294 vs.\ 214 GWh}{Sexta-feira Santa (pior dia)}
+    \end{column}
+  \end{columns}
+  \msg{Cortes, domingos e feriados ficam fora do modelo}
+\end{frame}
+
+\begin{frame}{Robustez}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \centering
+      \textbf{nRMSE no teste por semente}\par\vspace{0.6em}
+      \begin{tabular}{lc}
+        \toprule
+        Modelo & Faixa \\
+        \midrule
+        XGBoost & 2,92 -- 2,95\% \\
+        SVR     & 2,97 -- 3,02\% \\
+        GRU     & 2,88 -- \alert{3,26\%} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \kpi{\checkmark}{ganho do clima em todas as sementes}
+      \kpi{\checkmark}{auditoria de vazamento}
+    \end{column}
+  \end{columns}
+  \msg{XGBoost e SVR estáveis; GRU depende da semente}
+\end{frame}
+
+% =====================================================================
+\section{Conclusão}
+
+\begin{frame}{Conclusões}
+  \begin{columns}[T]
+    \begin{column}{0.24\textwidth}
+      \kpi{$\approx$ 2,9\%}{\textbf{Modelo}\\XGBoost, SVR estáveis\\GRU depende da semente}
+    \end{column}
+    \begin{column}{0.24\textwidth}
+      \kpi{$-$11 a $-$15\%}{\textbf{Clima}\\maior em D+7\\e dias nublados}
+    \end{column}
+    \begin{column}{0.24\textwidth}
+      \kpi{1,33\%}{\textbf{Primeiras horas}\\SARIMAX lidera\\em $h=1$}
+    \end{column}
+    \begin{column}{0.24\textwidth}
+      \kpi{ordem muda}{\textbf{Frágil}\\\textit{holdout} $\neq$ teste}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Limitações e trabalhos futuros}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Limitações}
+      \begin{itemize}\small
+        \item Clima observado
+        \item 1 ano de treino
+        \item Mudança de nível
+        \item Cortes e feriados
+        \item Pontos longe da MMGD
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Trabalhos futuros}
+      \begin{itemize}\small
+        \item NWP em cada origem
+        \item Restrições, carga, feriados
+        \item Re-treino periódico
+        \item SARIMAX + não linear
+        \item Média de sementes (GRU)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+{
+\setbeamercolor{background canvas}{bg=ufsjazul}
+\begin{frame}[plain,noframenumbering]
+  \centering
+  \vfill
+  \includegraphics[width=2.2cm]{ufsj-logo.png}\par
+  \vspace{0.8em}
+  {\color{white}\huge\bfseries Obrigado!}\par
+  \vspace{0.6em}
+  {\color{white!80}\small Marco Túlio Moreira Côrtes Carvalho\\
+   Orientador: \orientador}
+  \vfill
+\end{frame}
+}
+
+% =====================================================================
+\appendix
+
+\begin{frame}{Apêndice: métricas no \textit{holdout} e no teste}
+  \centering
+  \includegraphics[height=0.66\textheight]{fig05_metricas_modelos.png}
+  \fonte{elaborado pelo autor.}
+\end{frame}
+
+\begin{frame}{Apêndice: anomalias no treino (Isolation Forest)}
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.66\textheight,keepaspectratio]{fig04_outliers_treino.png}
+  \fonte{elaborado pelo autor.}
+\end{frame}
+
+\begin{frame}{Apêndice: importância dos atributos (XGBoost)}
+  \begin{columns}[c]
+    \begin{column}{0.66\textwidth}
+      \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{fig15_importancia_xgboost.png}
+      \fonte{elaborado pelo autor.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \kpi{61,6\%}{radiação global}
+      \kpi{26,4\%}{radiação direta}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Apêndice: com e sem clima}
+  \centering
+  \includegraphics[width=0.85\textwidth,height=0.66\textheight,keepaspectratio]{figC1_nrmse_com_vs_sem_clima.png}
+  \fonte{elaborado pelo autor.}
+\end{frame}
+
+\begin{frame}{Apêndice: erro mensal e semana de teste}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}
+      \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{fig12_erro_por_mes_test.png}
+      \fonte{elaborado pelo autor.}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{fig06_semana_teste_melhores.png}
+      \fonte{elaborado pelo autor.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Apêndice: energia diária}
+  \begin{columns}[c]
+    \begin{column}{0.66\textwidth}
+      \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{fig26_erro_energia_diaria_por_antecedencia.png}
+      \fonte{elaborado pelo autor.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \kpi{5,0 $\to$ 5,3\%}{SVR, D+1 $\to$ D+7}
+      \kpi{7,9\%}{sazonal ingênuo}
+      \kpi{0,02 / 0,15\%}{revisão entre origens\\XGBoost / GRU}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

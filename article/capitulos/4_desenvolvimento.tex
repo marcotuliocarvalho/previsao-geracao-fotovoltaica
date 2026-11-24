@@ -1,0 +1,84 @@
+\chapter{Desenvolvimento}
+\label{cap:desenvolvimento}
+
+Este capítulo descreve a implementação, a configuração de cada modelo na janela móvel e o resultado da seleção de hiperparâmetros.
+
+\section{Implementação}
+
+O estudo foi implementado em Python 3.12, em um script que executa todas as etapas em sequência: coleta incremental dos dados, série nacional e capacidade, divisão, anomalias, amostras em janela móvel, modelos, análises, figuras e relatório. Cada experimento (com e sem clima) roda em um processo próprio, e um script final compara os dois. Cada etapa fica em um módulo, e todas as decisões metodológicas (datas, passos entre origens, regras de capacidade, grades e sementes) ficam em um arquivo de configuração.
+
+As amostras são montadas de forma vetorizada. As estatísticas móveis da série (médias e desvios da mesma hora, energia das últimas 24 horas, índice da origem) são calculadas uma vez sobre a linha do tempo inteira e só olham para trás; cada amostra lê o valor na posição da origem ou na posição $t - 24\lceil h/24 \rceil$, nunca depois da origem. Verificações automáticas confirmam que as janelas alvo dos conjuntos não se sobrepõem, que as anomalias estão só no treino, que a defasagem da capacidade cobre o horizonte e que os atributos de 40 origens não mudam quando a série é apagada depois da origem.
+
+As bibliotecas principais são pandas, scikit-learn (regressão linear, Ridge, SVR, Isolation Forest e k-means), statsmodels (SARIMAX), XGBoost e PyTorch (GRU). O XGBoost e a GRU foram treinados em uma GPU NVIDIA GeForce RTX 3050 de 6~GB; os demais modelos rodam em CPU. No estudo principal, a semente foi fixada em 42 na escolha dos pontos de clima, no Isolation Forest, na amostra da SVR, no XGBoost, na GRU e no bootstrap do intervalo do nRMSE; o bootstrap pareado da análise de robustez usa a semente 0. A análise de robustez (Seção~\ref{sec:robustez-metodo}) repete apenas o ajuste dos modelos estocásticos com outras sementes, mantendo os dados, os pontos de clima e as anomalias obtidos com a semente 42. Cada experimento completo levou de 17 a 27 minutos, conforme a carga da máquina.
+
+\section{Configuração dos modelos}
+
+O sazonal ingênuo repete a geração normalizada da mesma hora uma semana antes, $\hat{y}^{\mathrm{norm}}_t = y^{\mathrm{norm}}_{t-168}$, e multiplica pela capacidade do dia previsto. Esse valor é sempre conhecido na origem, para qualquer antecedência de até 168 horas. A persistência repete a mesma hora do dia mais recente conhecido, $y^{\mathrm{norm}}_{t-24\lceil h/24\rceil}$.
+
+A regressão linear e o Ridge recebem os atributos padronizados.
+
+A SVR usa núcleo RBF e atributos padronizados. O custo de ajuste de uma SVR cresce com o quadrado do número de amostras, e por isso ela foi ajustada em 20.000 amostras sorteadas do treino, sem as horas anômalas. A previsão é feita em blocos de 200.000 amostras.
+
+O XGBoost usa taxa de aprendizado de 0,03, subamostragem de 80\% das linhas, até 5.000 árvores e parada antecipada após 200 rodadas sem melhora na amostra do \textit{holdout}.
+
+O SARIMAX tem ordem $(2,0,1)(1,0,1)_{24}$ com constante e é ajustado nos últimos 60 dias de horas alvo do conjunto de ajuste (1.440~h), porque o custo da estimação com sazonalidade de 24~h cresce rápido com a janela. As variáveis exógenas, padronizadas, são a radiação direta, a radiação difusa e a temperatura. A radiação global ficou de fora porque é a soma das outras duas, e com as três os coeficientes não são identificáveis. As horas anômalas entram como valores ausentes no filtro. Na previsão, refazer o filtro e a previsão para cada uma das milhares de origens seria lento. Em vez disso, com os parâmetros fixos, o filtro de Kalman percorre uma vez a linha do tempo, desde 28 dias antes da primeira origem até a última, e guarda o estado filtrado $\mathbf{a}_{o\mid o}$ em cada hora. Esse estado usa só a geração até $o$. A previsão de cada origem é obtida propagando o estado:
+\begin{equation}
+\mathbf{a}_{o+h\mid o} = \mathbf{c} + \mathbf{T}\,\mathbf{a}_{o+h-1\mid o}, \qquad
+\hat{y}_{o+h} = d_{o+h} + \mathbf{Z}\,\mathbf{a}_{o+h\mid o},
+\end{equation}
+em que $\mathbf{T}$, $\mathbf{c}$ e $\mathbf{Z}$ são as matrizes do modelo em espaço de estados e $d_{o+h}$ é a contribuição das variáveis exógenas na hora alvo. As 168 propagações são feitas de uma vez para todas as origens. Num teste com dados sintéticos, o resultado coincidiu com a função de previsão do statsmodels aplicada origem a origem, com diferença máxima igual a zero.
+
+Na GRU, cada amostra é uma origem: a sequência das 168 horas alvo, cada uma com os mesmos atributos dos modelos tabulares. A rede tem duas camadas GRU bidirecionais com 64 unidades e \textit{dropout} de 0,2, seguidas de uma camada densa de 64 unidades com ReLU e de uma saída linear por hora, em um total de 123.905 parâmetros. O treino usa o erro quadrático médio, com peso zero nas horas anômalas, o otimizador AdamW (taxa de 0,001 e \textit{weight decay} de $10^{-5}$), lotes de 64 origens, redução da taxa quando o erro de validação para de cair, corte do gradiente em norma 1 e parada antecipada com paciência de 15 épocas, até 150 épocas.
+
+\section{Seleção de hiperparâmetros}
+
+A Tabela~\ref{tab:selecao} mostra a configuração escolhida de cada modelo no experimento com clima e o tempo de ajuste.
+
+\begin{table}[htb]
+\centering
+\caption{Configuração escolhida e tempo de ajuste de cada modelo no experimento com clima.}
+\label{tab:selecao}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrr}
+\toprule
+Modelo & Configuração escolhida & RMSE na amostra (MW) & Ajuste (s) & Re-treino (s) \\
+\midrule
+XGBoost & prof. 4, peso mín. 5, col. 0,8, 96 árvores & 1.474,9 & 1,2 & 1,2 \\
+SARIMAX & $(2,0,1)(1,0,1)_{24}$ & 1.562,0 & 14,2 & 22,7 \\
+Ridge & $\alpha = 10^5$ & 1.573,3 & 0,2 & 1,9 \\
+Regressão linear & sem hiperparâmetros & 1.614,3 & 0,3 & 1,7 \\
+SVR & $C = 0{,}03$, $\gamma = 0{,}003$, $\varepsilon = 0{,}01$ & 1.695,0 & 7,3 & 4,1 \\
+GRU & configuração fixa, 12 épocas & 1.762,6 & 6,3 & 4,6 \\
+Sazonal ingênuo & período 168~h & 1.931,3 & 0,0 & 0,0 \\
+Persistência & mesma hora do dia mais recente & 2.129,1 & 0,0 & 0,0 \\
+\bottomrule
+\end{tabular}}
+\legend{Fonte: elaborado pelo autor. RMSE na amostra do \textit{holdout} usada na busca (uma origem a cada 23~h). XGBoost e GRU em GPU; os demais em CPU.}
+\end{table}
+
+Algumas observações sobre a busca:
+\begin{itemize}
+\item a busca escolheu, em quase todos os modelos, a configuração mais regularizada da grade: o XGBoost menos profundo, a SVR com o menor $C$ e o menor $\gamma$ e o Ridge com $\alpha = 10^5$, que reduziu o erro da amostra em 2,5\% em relação à regressão linear. Como mostra o Capítulo~\ref{cap:resultados}, o \textit{holdout} tem nível de geração mais baixo que o treino, e modelos mais suaves erram menos nessa mudança. Sem clima, o Ridge escolheu $\alpha = 100$ e a SVR repetiu a mesma configuração;
+\item como a SVR e o XGBoost ficaram na borda da grade, valores fora dela podem ser um pouco melhores no \textit{holdout};
+\item no XGBoost, as três configurações ficaram a menos de 4\% uma da outra. A parada antecipada parou em 96 árvores com clima e 114 sem clima, números pequenos para a taxa de 0,03, o que indica que o modelo começa a sobreajustar cedo;
+\item na GRU, o menor erro de validação ocorreu na época 12, e o treino parou na época 27; sem clima, nas épocas 14 e 29. O re-treino usou 12 e 14 épocas. A parada tão cedo é coerente com a sensibilidade da GRU à semente (Seção~\ref{sec:res-robustez});
+\item a SVR é o modelo mais caro na previsão: cada candidato levou cerca de 30~s para prever a amostra de 63 mil pares, e a previsão de todas as origens do \textit{holdout} levou 720~s. Os demais modelos preveem o \textit{holdout} inteiro em menos de 1~s.
+\end{itemize}
+
+\section{O que os modelos aprenderam}
+
+A Figura~\ref{fig:importancia} mostra a importância dos atributos no XGBoost final com clima, medida pelo ganho. A radiação global responde por 61,6\% do ganho total e a radiação direta, por 26,4\%. Em seguida vêm a média da mesma hora nos sete dias conhecidos (5,7\%), a mesma hora da semana anterior (2,6\%) e o índice de persistência (1,6\%). No XGBoost sem clima, a média da mesma hora e o índice de persistência somam 84,4\% do ganho. A informação usada pelo modelo com clima vem quase toda da radiação, e o histórico serve sobretudo para ajustar o nível da geração em relação à capacidade estimada.
+
+\begin{figure}[htb]
+\centering
+\caption{Importância dos 20 principais atributos no XGBoost final com clima (fração do ganho total).}
+\includegraphics[width=0.8\textwidth]{imgs/fig15_importancia_xgboost.png}
+\label{fig:importancia}
+\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+No Ridge final, a penalidade forte ($\alpha = 10^5$) espalha o peso por muitos atributos correlacionados: os maiores coeficientes padronizados, todos entre 0,024 e 0,028, são os da mesma hora da semana anterior, da radiação direta, da média da mesma hora, do índice de persistência, da irradiância direta normal, da mesma hora do dia mais recente e da radiação global. O coeficiente do indicador de domingo é negativo ($-0{,}006$), coerente com a menor geração aos domingos discutida no Capítulo~\ref{cap:resultados}.
+
+O SARIMAX final tem coeficientes autorregressivos de 0,85 e $-0{,}03$, média móvel de 0,52, autorregressivo sazonal de 1,00 e média móvel sazonal de $-0{,}91$. O autorregressivo sazonal igual a 1 faz o modelo repetir o perfil dos dias anteriores, corrigido pelo clima. Os coeficientes da radiação direta (0,018) e difusa (0,003) são positivos, e o da temperatura é praticamente nulo ($-0{,}001$).
+
+A SVR final usa 7.870 vetores de suporte, 39\% das 20.000 amostras de ajuste.

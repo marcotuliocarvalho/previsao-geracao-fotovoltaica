@@ -1,0 +1,27 @@
+\chapter{Conclusão}
+\label{cap:conclusao}
+
+Este trabalho comparou oito métodos de previsão horária da geração solar fotovoltaica agregada no Brasil, com até sete dias de antecedência, em janela móvel. A série nacional foi construída com os dados do ONS, incluindo a MMGD, e combinada com o clima observado em 50 pontos sobre as usinas cadastradas pela ANEEL. O alvo foi a geração normalizada por uma capacidade estimada usina a usina, com defasagem de oito dias, e os dados foram divididos em três anos de treino, \textit{holdout} e teste.
+
+No teste, GRU (nRMSE de 2,88\%), XGBoost (2,92\%) e SVR (2,97\%) tiveram os menores erros, 29\%, 28\% e 27\% abaixo do sazonal ingênuo, sem diferença significativa entre os três. XGBoost e SVR foram estáveis em relação à semente; a GRU não foi, e seu resultado veio da melhor de cinco sementes. Retirar as variáveis meteorológicas aumentou o erro de todos os modelos, e o ganho do clima cresce com a antecedência, de 5\% a 9\% em D+1 para 12\% a 15\% em D+7 nos melhores modelos. O SARIMAX tem o menor erro com uma hora de antecedência (1,33\%). A geração normalizada por unidade de radiação caiu de 1,04 no treino para 0,91 no teste, e domingos e feriados, com menos geração para o mesmo céu, foram superestimados por todos os modelos com clima.
+
+\section{Limitações}
+
+\begin{itemize}
+\item Clima observado. Os modelos recebem a reanálise ERA5 também no teste, como se a previsão do tempo fosse perfeita; os erros são um limite inferior dos erros em operação.
+\item Um ano de treino. O treino começa logo depois da inclusão da MMGD, quando a geração normalizada estava acima do nível dos anos seguintes, e a mudança de nível não foi modelada.
+\item Latência dos dados. Na operação, o dado do ONS chega com atraso, o que reduziria a vantagem do SARIMAX nas primeiras horas.
+\item Clima agregado e posição dos pontos. As variáveis entram como média nacional, e os pontos seguem as usinas centralizadas do SIGA, enquanto a MMGD respondeu por 63\% da capacidade média no treino.
+\item Cortes de geração e feriados não foram modelados.
+\end{itemize}
+
+\section{Trabalhos futuros}
+
+\begin{itemize}
+\item repetir a avaliação com a previsão meteorológica disponível em cada origem;
+\item incluir os dados de restrição de geração, a carga prevista e um calendário de feriados;
+\item re-treinar os modelos periodicamente ao longo da janela móvel para acompanhar a mudança de nível;
+\item combinar o SARIMAX nas primeiras horas com um modelo não linear no restante do horizonte;
+\item reportar a GRU como média de várias sementes e zerar a previsão nas horas sem Sol;
+\item posicionar pontos de clima também sobre a MMGD.
+\end{itemize}

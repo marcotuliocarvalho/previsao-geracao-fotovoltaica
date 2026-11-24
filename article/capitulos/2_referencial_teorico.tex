@@ -1,0 +1,122 @@
+\chapter{Referencial Teórico}
+\label{cap:referencial}
+
+Este capítulo apresenta os conceitos usados no trabalho: as características da previsão de geração fotovoltaica, os modelos comparados, as métricas de erro e os métodos estatísticos usados para comparar previsões.
+
+\section{Previsão de geração fotovoltaica}
+
+A potência de um sistema fotovoltaico depende principalmente da irradiância que chega aos módulos e, em menor grau, da temperatura das células. A irradiância no topo da atmosfera é determinada pela geometria Sol--Terra e pode ser calculada com exatidão para qualquer instante. A parcela que chega à superfície depende da atmosfera, sobretudo das nuvens. Por isso a série de geração tem um componente determinístico (os ciclos diário e anual) e um componente estocástico, ligado ao tempo \citep{inman2013}.
+
+As revisões de \citet{inman2013} e \citet{antonanzas2016} classificam os métodos de previsão pelo horizonte. Para minutos a algumas horas, servem métodos estatísticos baseados na própria série e imagens de satélite ou de câmeras de céu. Para um dia ou mais, a principal fonte de informação é a previsão numérica do tempo (NWP), e a qualidade da previsão de geração passa a depender da qualidade da previsão meteorológica, que piora com a antecedência. Os mesmos autores observam que a geração agregada de muitas usinas é mais suave que a de uma usina isolada, porque as variações locais de nebulosidade se compensam em parte.
+
+\subsection{Normalização pela capacidade}
+
+Quando a capacidade instalada cresce durante o período estudado, a geração em MW não é estacionária: o mesmo dia de céu claro produz mais energia a cada ano. Uma forma usual de remover essa tendência é modelar a geração normalizada pela capacidade, o fator de capacidade
+\begin{equation}
+\mathrm{FC}_t = \frac{P_t}{C_t},
+\label{eq:fc}
+\end{equation}
+em que $P_t$ é a geração na hora $t$ e $C_t$ é a capacidade instalada. A previsão em MW é obtida multiplicando o valor normalizado previsto pela capacidade. Quando $C_t$ não é conhecida, ela precisa ser estimada com dados disponíveis no momento da previsão, e a razão deixa de ser um fator de capacidade no sentido físico: passa a ser uma geração normalizada por uma capacidade efetiva.
+
+\section{Método de referência}
+
+Uma previsão só tem valor se for melhor do que alternativas simples, e a literatura recomenda reportar o desempenho em relação a um método de referência \citep{antonanzas2016}.
+
+O método sazonal ingênuo repete o valor observado um período sazonal antes: $\hat{y}_{t} = y_{t-m}$. Com $m = 24$ ele repete o último dia; com $m = 168$, a última semana. Quando o horizonte excede $m$, o último ciclo conhecido é repetido \citep{hyndman2021}. Em uma série normalizada, a repetição é feita sobre o valor normalizado, que depois é multiplicado pela capacidade atual.
+
+Neste trabalho são usadas duas versões. O sazonal ingênuo semanal usa $m = 168$ e, para qualquer antecedência de até uma semana, repete a mesma hora da semana anterior. A persistência diária repete a mesma hora do dia mais recente conhecido na origem: para uma previsão emitida na hora de origem $o$ com antecedência de $h$ horas, $\hat{y}_{o+h} = y_{o+h-24\lceil h/24 \rceil}$. Nas primeiras 24 horas ela repete o dia anterior; com $h = 168$, coincide com o sazonal ingênuo semanal.
+
+\section{Modelos estatísticos}
+
+\subsection{Regressão linear e regressão Ridge}
+
+A regressão linear por mínimos quadrados estima os coeficientes $\boldsymbol{\beta}$ que minimizam a soma dos quadrados dos resíduos, $\sum_i (y_i - \mathbf{x}_i^\top \boldsymbol{\beta})^2$. Quando as variáveis explicativas são muito correlacionadas, as estimativas ficam instáveis. A regressão Ridge \citep{hoerl1970} acrescenta uma penalidade $\ell_2$:
+\begin{equation}
+\hat{\boldsymbol{\beta}} = \arg\min_{\boldsymbol{\beta}} \sum_{i=1}^{n} \left(y_i - \mathbf{x}_i^\top \boldsymbol{\beta}\right)^2 + \alpha \lVert \boldsymbol{\beta} \rVert_2^2 .
+\label{eq:ridge}
+\end{equation}
+A penalidade reduz a variância dos coeficientes quando as entradas são colineares, como ocorre entre as diversas medidas de radiação. Com $\alpha = 0$, a Ridge volta a ser a regressão linear.
+
+\subsection{SARIMAX}
+
+Os modelos ARIMA sazonais descrevem a série por termos autorregressivos e de médias móveis, com uma componente sazonal de período $m$ \citep{box2015}. O SARIMAX$(p,d,q)(P,D,Q)_m$ acrescenta regressores exógenos $\mathbf{x}_t$:
+\begin{equation}
+\phi(B)\,\Phi(B^m)\,(1-B)^d(1-B^m)^D \left(y_t - \boldsymbol{\beta}^\top \mathbf{x}_t\right) = \theta(B)\,\Theta(B^m)\,\varepsilon_t,
+\label{eq:sarimax}
+\end{equation}
+em que $B$ é o operador de defasagem, $\phi, \Phi, \theta, \Theta$ são polinômios e $\varepsilon_t$ é ruído branco. O modelo é escrito em espaço de estados, e o filtro de Kalman permite atualizar o estado com novas observações sem reestimar os parâmetros. Neste trabalho ele é ajustado em uma janela recente e usa poucas variáveis exógenas.
+
+\section{Modelos de aprendizado de máquina}
+
+\subsection{Regressão por vetores de suporte}
+
+A SVR deriva das máquinas de vetores de suporte \citep{cortes1995}. Ela ajusta uma função $f(\mathbf{x}) = \mathbf{w}^\top \varphi(\mathbf{x}) + b$ que ignora erros menores que $\varepsilon$ e penaliza os maiores com peso $C$:
+\begin{equation}
+\min_{\mathbf{w}, b, \xi, \xi^*} \frac{1}{2}\lVert \mathbf{w} \rVert^2 + C \sum_{i=1}^{n} (\xi_i + \xi_i^*)
+\quad \text{s.a.} \quad
+|y_i - f(\mathbf{x}_i)| \le \varepsilon + \xi_i^{(*)},\ \xi_i, \xi_i^* \ge 0 .
+\label{eq:svr}
+\end{equation}
+Com o núcleo gaussiano (RBF), $K(\mathbf{x}, \mathbf{x}') = \exp(-\gamma \lVert \mathbf{x} - \mathbf{x}' \rVert^2)$, o mapeamento $\varphi$ é implícito e a função resultante é não linear. O custo de treino cresce de forma superlinear com o número de amostras.
+
+\subsection{XGBoost}
+
+O XGBoost \citep{chen2016xgboost} é uma implementação de \textit{gradient boosting} de árvores de regressão. O modelo é uma soma de $K$ árvores, $\hat{y}_i = \sum_{k=1}^{K} f_k(\mathbf{x}_i)$, adicionadas uma a uma para reduzir o objetivo regularizado
+\begin{equation}
+\mathcal{L} = \sum_{i} \ell(y_i, \hat{y}_i) + \sum_{k} \left(\gamma T_k + \tfrac{1}{2}\lambda \lVert \mathbf{w}_k \rVert^2\right),
+\label{eq:xgb}
+\end{equation}
+em que $T_k$ é o número de folhas e $\mathbf{w}_k$ os pesos das folhas da árvore $k$. A taxa de aprendizado, a profundidade máxima, o peso mínimo por folha e a subamostragem de linhas e colunas controlam o sobreajuste. As árvores representam interações e não linearidades sem transformação prévia das entradas, mas não extrapolam além da faixa de valores vista no treino.
+
+\subsection{Redes recorrentes GRU}
+
+Redes recorrentes processam sequências mantendo um estado oculto $\mathbf{h}_t$. A unidade recorrente com portas (GRU), proposta por \citet{cho2014}, controla quanto do estado anterior é mantido:
+\begin{align}
+\mathbf{z}_t &= \sigma(\mathbf{W}_z \mathbf{x}_t + \mathbf{U}_z \mathbf{h}_{t-1} + \mathbf{b}_z), \\
+\mathbf{r}_t &= \sigma(\mathbf{W}_r \mathbf{x}_t + \mathbf{U}_r \mathbf{h}_{t-1} + \mathbf{b}_r), \\
+\tilde{\mathbf{h}}_t &= \tanh\!\left(\mathbf{W}_h \mathbf{x}_t + \mathbf{U}_h (\mathbf{r}_t \odot \mathbf{h}_{t-1}) + \mathbf{b}_h\right), \\
+\mathbf{h}_t &= (1 - \mathbf{z}_t) \odot \mathbf{h}_{t-1} + \mathbf{z}_t \odot \tilde{\mathbf{h}}_t ,
+\end{align}
+em que $\mathbf{z}_t$ é a porta de atualização, $\mathbf{r}_t$ a porta de reinício, $\sigma$ a função logística e $\odot$ o produto elemento a elemento. Uma GRU bidirecional percorre a sequência nos dois sentidos e concatena os dois estados. Isso só é legítimo quando todas as entradas da sequência são conhecidas no momento da previsão, como ocorre neste trabalho. Uma pequena rede densa sobre o estado de cada hora produz a previsão daquela hora.
+
+\section{Avaliação de previsões}
+
+\subsection{Métricas}
+
+Sejam $y_t$ a geração observada e $\hat{y}_t$ a prevista, em $n$ horas, e $e_t = \hat{y}_t - y_t$ o erro. As métricas principais são
+\begin{equation}
+\mathrm{RMSE} = \sqrt{\frac{1}{n}\sum_{t=1}^{n} e_t^2}, \qquad
+\mathrm{MAE} = \frac{1}{n}\sum_{t=1}^{n} |e_t|,
+\end{equation}
+\begin{equation}
+\mathrm{MBE} = \frac{1}{n}\sum_{t=1}^{n} e_t, \qquad
+R^2 = 1 - \frac{\sum_t e_t^2}{\sum_t (y_t - \bar{y})^2}.
+\end{equation}
+O RMSE penaliza mais os erros grandes e é o critério principal. O MBE mede o viés: é positivo quando o modelo superestima. Para comparar períodos com capacidades diferentes, o MAE e o RMSE também são divididos pela capacidade média do período (nMAE e nRMSE). O ganho em relação a uma referência é medido pelo \textit{skill score} \citep{antonanzas2016}:
+\begin{equation}
+S = 1 - \frac{\mathrm{RMSE}_{\mathrm{mod}}}{\mathrm{RMSE}_{\mathrm{ref}}},
+\label{eq:skill}
+\end{equation}
+em que $\mathrm{RMSE}_{\mathrm{mod}}$ é o erro do modelo avaliado e $\mathrm{RMSE}_{\mathrm{ref}}$ o da referência. O \textit{skill} é positivo quando o modelo é melhor que a referência.
+
+\subsection{Avaliação fora da amostra}
+
+Em séries temporais, a validação cruzada aleatória mistura passado e futuro e superestima o desempenho. \citet{tashman2000} recomenda avaliar fora da amostra, com origens de previsão sucessivas, em que cada previsão usa apenas a informação disponível até sua origem. Também recomenda separar o período usado para escolher modelos do período usado para medir o desempenho final.
+
+Na avaliação com origem móvel, a origem avança um passo de cada vez e, em cada posição, o modelo prevê o horizonte inteiro. Com origens horárias e horizonte de 168 horas, cada hora alvo é prevista 168 vezes, uma por antecedência. Previsões de origens vizinhas compartilham quase todas as horas alvo e quase toda a informação de entrada, por isso seus erros são fortemente correlacionados. Testes e intervalos de confiança que tratam cada previsão como independente superestimam a precisão das estimativas.
+
+\subsection{Teste de Diebold--Mariano}
+
+Duas previsões podem ter RMSE diferentes apenas por acaso. O teste de \citet{dieboldmariano1995} compara as perdas $L_{1,t}$ e $L_{2,t}$ de duas previsões pela série das diferenças $d_t = L_{1,t} - L_{2,t}$. Sob a hipótese nula de igual acurácia, $E[d_t] = 0$, e a estatística
+\begin{equation}
+\mathrm{DM} = \frac{\bar{d}}{\sqrt{\hat{V}(\bar{d})}}
+\end{equation}
+tem distribuição aproximadamente normal, em que $\hat{V}(\bar{d})$ é uma estimativa da variância de $\bar{d}$ que considera a autocorrelação das diferenças. \citet{harvey1997} propõem uma correção para amostras pequenas e o uso da distribuição $t$ de Student.
+
+\subsection{Bootstrap em blocos}
+
+O bootstrap estima a incerteza de uma estatística reamostrando os dados. Em uma série dependente, reamostrar observações isoladas destrói a autocorrelação e produz intervalos estreitos demais. O bootstrap em blocos móveis de \citet{kunsch1989} reamostra blocos de observações consecutivas e, dentro de cada bloco, preserva a dependência. O comprimento do bloco deve cobrir o alcance principal da autocorrelação.
+
+\subsection{Detecção de anomalias por Isolation Forest}
+
+O Isolation Forest \citep{liu2008isolation} isola observações por partições aleatórias dos atributos. Observações anômalas são isoladas com menos partições e recebem pontuação mais alta. O método não supõe uma distribuição para os dados. Aqui ele é usado para marcar horas de treino em que a geração não é coerente com a radiação, a hora do dia e a época do ano.

@@ -1,0 +1,314 @@
+\chapter{Resultados e Discussão}
+\label{cap:resultados}
+
+Este capítulo apresenta o desempenho dos oito modelos no teste, com horas alvo de 1º de julho de 2025 a 30 de junho de 2026, e no \textit{holdout}, de 1º de julho de 2024 a 30 de junho de 2025, compara os experimentos com e sem clima e termina com as verificações de robustez. O teste tem 8.593 origens horárias, cobre um ano inteiro e não participou de nenhuma escolha; por isso é a base das análises detalhadas. As seções de~\ref{sec:res-teste} a~\ref{sec:res-dias} tratam do experimento com clima. No teste, a geração média foi de 11.002~MW e a capacidade estimada média, de 48.238~MW; no \textit{holdout}, 9.577~MW e 40.220~MW.
+
+\section{Desempenho no teste e no \textit{holdout}}
+\label{sec:res-teste}
+
+A Tabela~\ref{tab:teste} e as Figuras~\ref{fig:metricas} e~\ref{fig:ic} resumem as métricas no teste.
+
+\begin{table}[htb]
+\centering
+\caption{Métricas no teste, experimento com clima (8.593 origens, 1.443.624 previsões horárias).}
+\label{tab:teste}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Modelo & RMSE (MW) & MAE (MW) & MBE (MW) & nMAE & nRMSE & IC 95\% do nRMSE & Erro de energia & \textit{Skill} \\
+\midrule
+GRU & \textbf{1.391,6} & \textbf{768,2} & $+365{,}7$ & \textbf{1,59\%} & \textbf{2,88\%} & [2,62; 3,13] & $+3{,}32$\% & 28,8\% \\
+XGBoost & 1.408,1 & 1.022,7 & $+380{,}7$ & 2,12\% & 2,92\% & [2,75; 3,07] & $+3{,}45$\% & 28,0\% \\
+SVR & 1.433,1 & 780,1 & $+283{,}4$ & 1,62\% & 2,97\% & [2,78; 3,16] & $+2{,}57$\% & 26,7\% \\
+Regressão linear & 1.493,5 & 839,5 & $+276{,}7$ & 1,74\% & 3,10\% & [2,88; 3,30] & $+2{,}51$\% & 23,6\% \\
+Ridge & 1.566,1 & 885,5 & $+374{,}7$ & 1,84\% & 3,25\% & [3,06; 3,43] & $+3{,}40$\% & 19,9\% \\
+SARIMAX & 1.707,9 & 954,5 & $-174{,}1$ & 1,98\% & 3,54\% & [3,38; 3,71] & $-1{,}58$\% & 12,7\% \\
+Sazonal ingênuo & 1.955,5 & 1.046,6 & $-5{,}1$ & 2,17\% & 4,05\% & [3,78; 4,33] & $-0{,}05$\% & 0,0\% \\
+Persistência & 2.254,9 & 1.199,9 & $+0{,}2$ & 2,49\% & 4,67\% & [4,51; 4,86] & $0{,}00$\% & $-15{,}3$\% \\
+\bottomrule
+\end{tabular}}
+\legend{Fonte: elaborado pelo autor. nMAE e nRMSE divididos pela capacidade média. IC por bootstrap em blocos de 7 dias de origem. \textit{Skill} do RMSE em relação ao sazonal ingênuo.}
+\end{table}
+
+\begin{figure}[htb]
+\centering
+\caption{RMSE e nMAE de cada modelo no \textit{holdout} (acima) e no teste (abaixo), experimento com clima.}
+\includegraphics[width=\textwidth]{imgs/fig05_metricas_modelos.png}
+\label{fig:metricas}
+\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\caption{nRMSE de cada modelo com intervalo de confiança de 95\% (bootstrap em blocos de 7 dias de origem), no \textit{holdout} e no teste.}
+\includegraphics[width=\textwidth]{imgs/fig25_nrmse_intervalo_confianca.png}
+\label{fig:ic}
+\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+No teste, GRU (nRMSE de 2,88\%), XGBoost (2,92\%) e SVR (2,97\%) tiveram os menores erros, com \textit{skill} de 28,8\%, 28,0\% e 26,7\% em relação ao sazonal ingênuo. Seguiram-se a regressão linear (3,10\%), o Ridge (3,25\%) e o SARIMAX (3,54\%). Todos os modelos com clima superaram as duas referências. Pelo MAE, a GRU (768~MW) e a SVR (780~MW) erram bem menos que o XGBoost (1.023~MW), que tem poucos erros grandes, mas um erro pequeno e frequente nas horas sem Sol (Seção~\ref{sec:res-hora}). A posição da GRU depende da semente: com a semente do estudo ela teve o menor erro, mas a média de cinco sementes fica atrás de XGBoost e SVR (Seção~\ref{sec:res-robustez}).
+
+A persistência diária errou 15\% mais que o sazonal ingênuo semanal, embora use dados mais recentes. A explicação está no dia da semana (Seção~\ref{sec:res-dias}).
+
+Todos os modelos de regressão superestimaram a geração do teste, de 277~MW (regressão linear) a 381~MW (XGBoost), um excesso de 2,5\% a 3,5\% na energia do ano. O SARIMAX subestimou ($-174$~MW), e as referências quase não têm viés, porque repetem valores recentes da própria série.
+
+O viés vem de uma mudança de nível da série normalizada. Entre 9~h e 14~h, a geração normalizada média dividida pela radiação global média caiu de 1,04 no treino para 0,95 no \textit{holdout} e 0,91 no teste, com radiação média quase igual nos três anos (684 a 695~W/m$^2$). O treino começa logo depois da inclusão da MMGD, e nos primeiros meses do treino essa razão chegou a 1,23 em julho de 2023 e ficou em 1,17 no trimestre de julho a setembro. Os modelos aprendem um nível alto demais. O re-treino em treino mais \textit{holdout} reduz o efeito, mas não o elimina. A queda é compatível com o aumento dos cortes de geração e com o modo como a capacidade é estimada, mas os dados do estudo não permitem separar as duas causas.
+
+O \textit{holdout} sofreu mais com essa mudança. Nele, o XGBoost teve o menor erro (3,65\%), seguido de SARIMAX (3,87\%), Ridge (3,91\%), regressão linear (4,01\%), SVR (4,20\%) e GRU (4,37\%), contra 4,78\% do sazonal ingênuo. Os modelos de regressão foram ajustados só com o primeiro ano e superestimaram a energia do \textit{holdout} em 4,9\% a 6,3\%. O \textit{holdout} também contém dias atípicos que não foram limpos: em 9 de novembro de 2024, um sábado, o pico de geração foi de 10,2~GW, com radiação normal, contra 26 a 28~GW nos dias vizinhos. Os cinco piores dias do \textit{holdout} respondem por 20\% do erro quadrático do XGBoost no ano.
+
+\section{Significância das diferenças}
+
+A Tabela~\ref{tab:dm} mostra o teste de Diebold--Mariano e a diferença de nRMSE com intervalo de confiança entre os pares de modelos mais relevantes no teste, e a Figura~\ref{fig:dm} mostra todos os pares.
+
+\begin{table}[htb]
+\centering
+\caption[Diferenças entre modelos no teste]{Diferença de nRMSE entre pares de modelos no teste (modelo da coluna menos modelo da linha, em pontos percentuais), com IC 95\% por bootstrap pareado em blocos, e teste de Diebold--Mariano com $p$-valor corrigido por Holm para 28 comparações.}
+\label{tab:dm}
+\begin{tabular}{llrcrr}
+\toprule
+Modelo A & Modelo B & Dif. (p.p.) & IC 95\% & DM & $p$ (Holm) \\
+\midrule
+SVR & XGBoost & 0,05 & [$-0{,}06$; 0,18] & 0,85 & 0,79 \\
+XGBoost & GRU & 0,03 & [$-0{,}09$; 0,17] & 0,50 & 0,79 \\
+SVR & GRU & 0,09 & [$-0{,}04$; 0,22] & 1,29 & 0,60 \\
+Regressão linear & XGBoost & 0,18 & [0,07; 0,27] & 3,23 & 0,008 \\
+Regressão linear & SVR & 0,13 & [0,05; 0,19] & 3,34 & 0,007 \\
+Regressão linear & GRU & 0,21 & [0,10; 0,32] & 3,75 & 0,002 \\
+Ridge & Regressão linear & 0,15 & [0,10; 0,21] & 5,18 & $<$0,001 \\
+Sazonal ingênuo & XGBoost & 1,13 & [0,84; 1,45] & 6,36 & $<$0,001 \\
+Sazonal ingênuo & SARIMAX & 0,51 & [0,25; 0,80] & 3,16 & 0,009 \\
+\bottomrule
+\end{tabular}
+\legend{Fonte: elaborado pelo autor. Diferença e estatística positivas indicam que o modelo B tem menor erro que o modelo A.}
+\end{table}
+
+\begin{figure}[htb]
+\centering
+\caption{Estatística de Diebold--Mariano para todos os pares de modelos no teste. Valor negativo indica que o modelo da linha tem menor erro.}
+\includegraphics[width=0.8\textwidth]{imgs/fig18_diebold_mariano.png}
+\label{fig:dm}
+\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+No teste, todos os modelos com clima são significativamente melhores que o sazonal ingênuo, mesmo após a correção de Holm ($p \le 0{,}009$). GRU, XGBoost e SVR não diferem entre si: as diferenças ficam entre 0,03 e 0,09 ponto percentual, e todos os intervalos incluem o zero. Os três são significativamente melhores que a regressão linear, que por sua vez é melhor que Ridge e SARIMAX. O Ridge é melhor que o SARIMAX ($p$ corrigido de 0,03). Em resumo, GRU, XGBoost e SVR formam o grupo de menor erro, a regressão linear vem em seguida, depois o Ridge e o SARIMAX, e as referências ficam por último.
+
+No \textit{holdout} o quadro é menos claro. Após a correção de Holm, só XGBoost, SARIMAX, Ridge e regressão linear são significativamente melhores que o sazonal ingênuo; a GRU e a SVR, não ($p$ corrigido de 0,50 e 0,13). As diferenças entre os modelos no \textit{holdout} refletem, em boa parte, quanto cada um sofre com a mudança de nível.
+
+\section{Erro por antecedência}
+
+A Figura~\ref{fig:antecedencia} mostra o nRMSE no teste para cada antecedência de 1 a 168 horas, e a Tabela~\ref{tab:lead} o resume por dia de antecedência.
+
+\begin{figure}[htb]
+\centering
+\caption{nRMSE no teste por antecedência, em horas, experimento com clima.}
+\includegraphics[width=0.9\textwidth]{imgs/fig10_erro_por_antecedencia.png}
+\label{fig:antecedencia}
+\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+\begin{table}[htb]
+\centering
+\caption{nRMSE (\%) no teste por dia de antecedência, experimento com clima.}
+\label{tab:lead}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Modelo & D+1 & D+2 & D+3 & D+4 & D+5 & D+6 & D+7 \\
+\midrule
+GRU & 2,72 & 2,81 & 2,86 & 2,91 & 2,95 & 2,93 & 3,01 \\
+XGBoost & 2,84 & 2,90 & 2,92 & 2,93 & 2,95 & 2,95 & 2,94 \\
+SVR & 2,83 & 2,95 & 3,01 & 3,04 & 3,04 & 2,97 & 2,94 \\
+Regressão linear & 2,98 & 3,08 & 3,12 & 3,13 & 3,14 & 3,12 & 3,09 \\
+Ridge & 3,13 & 3,25 & 3,30 & 3,31 & 3,31 & 3,22 & 3,20 \\
+SARIMAX & 3,27 & 3,54 & 3,59 & 3,59 & 3,59 & 3,58 & 3,61 \\
+Sazonal ingênuo & 4,05 & 4,05 & 4,05 & 4,05 & 4,05 & 4,06 & 4,06 \\
+Persistência & 3,84 & 4,65 & 5,01 & 5,08 & 5,04 & 4,87 & 4,06 \\
+\bottomrule
+\end{tabular}
+\legend{Fonte: elaborado pelo autor.}
+\end{table}
+
+Com o clima observado, o erro dos modelos com clima quase não cresce com a antecedência: o do XGBoost vai de 2,84\% em D+1 a 2,94\% em D+7, e o da SVR, de 2,83\% a 2,94\%. A informação sobre o tempo na hora alvo está disponível com a mesma qualidade em qualquer antecedência, e o histórico, que envelhece, pesa pouco. O crescimento existe e fica concentrado no primeiro dia, quando o estado da série na origem ainda diz algo sobre as horas seguintes. Na GRU o crescimento é maior: seu erro sobe de 2,72\% em D+1, o menor de todos, para 3,01\% em D+7.
+
+O SARIMAX mostra o valor do estado da origem com mais força. Com uma hora de antecedência, seu nRMSE é de 1,33\%, o menor de todos (a SVR, segunda, tem 2,74\%, o XGBoost, 2,78\%, e a GRU, 3,02\%). O filtro de Kalman atualiza o estado a cada hora observada, e a hora seguinte se parece muito com a atual. A vantagem acaba rápido: o erro sobe para 2,70\% com 3 horas e 3,33\% com 6 horas, e a partir daí o SARIMAX fica atrás de todos os outros modelos com clima. Os modelos tabulares recebem o estado da origem como atributo, mas, ajustados sobre todas as antecedências juntas, aproveitam pouco essa informação nas primeiras horas. A GRU erra mais na primeira hora que na terceira (2,78\%) e na sexta (2,71\%), efeito da ponta da sequência, onde uma das direções da rede ainda não acumulou contexto.
+
+A persistência tem um perfil peculiar: erra menos que o sazonal ingênuo em D+1 (3,84\% contra 4,05\%), muito mais entre D+2 e D+6, e iguala o sazonal ingênuo em D+7, quando as duas regras coincidem. O motivo é o efeito do domingo, descrito na Seção~\ref{sec:res-dias}.
+
+A Figura~\ref{fig:skill-h} mostra o \textit{skill} em relação ao sazonal ingênuo por antecedência. Ele fica entre 27\% e 31\% no XGBoost, entre 24\% e 32\% na SVR e entre 21\% e 35\% na GRU em todo o horizonte, e em torno de 11\% no SARIMAX depois das primeiras horas.
+
+\begin{figure}[htb]
+\centering
+\caption{\textit{Skill} do RMSE em relação ao sazonal ingênuo por antecedência, no teste.}
+\includegraphics[width=0.9\textwidth]{imgs/fig23_skill_por_antecedencia.png}
+\label{fig:skill-h}
+\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+A hora em que a previsão é emitida quase não altera o erro do XGBoost (Figura~\ref{fig:origem}). Em D+1, o nRMSE vai de 2,80\% com origem às 9~h a 2,85\% com origem às 20~h, e nos demais dias a variação é ainda menor. As origens entre 7~h e 12~h são ligeiramente melhores no primeiro dia, porque já viram parte da manhã.
+
+\begin{figure}[htb]
+\centering
+\caption{nRMSE do XGBoost por hora da origem e dia de antecedência, no teste.}
+\includegraphics[width=0.75\textwidth]{imgs/fig22_origem_x_antecedencia_XGBoost.png}
+\label{fig:origem}
+\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+\section{Erro por hora do dia e por mês}
+\label{sec:res-hora}
+
+A Figura~\ref{fig:hora} mostra o nMAE no teste por hora do dia da hora alvo. O erro segue a forma da curva de geração e chega ao máximo entre 11~h e 12~h: 7,1\% na persistência, 5,5\% no sazonal ingênuo, 5,4\% no SARIMAX, 5,1\% no Ridge, 4,7\% na regressão linear, 4,5\% na SVR, 4,3\% na GRU e 4,1\% no XGBoost.
+
+\begin{figure}[htb]
+\centering
+\caption{nMAE no teste por hora do dia da hora alvo.}
+\includegraphics[width=0.9\textwidth]{imgs/fig11_erro_por_hora.png}
+\label{fig:hora}
+\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+Nas pontas do dia o quadro muda. Às 18~h, a persistência e o sazonal ingênuo têm os menores erros (nMAE de 0,16\% e 0,19\%), porque nessa hora a geração é pequena e determinada pela posição do Sol. À noite, o XGBoost prevê cerca de 0,7~GW em vez de zero, e seu nMAE às 21~h é de 1,36\%, contra 0,02\% do sazonal ingênuo. Esse erro noturno explica por que o XGBoost tem um RMSE próximo do menor, mas o maior MAE entre os modelos com clima. Zerar a previsão nas horas sem Sol reduziria esse erro.
+
+A Figura~\ref{fig:mes} mostra o nMAE mensal no teste. A vantagem dos modelos com clima se concentra entre dezembro e fevereiro, a estação chuvosa na maior parte das regiões com usinas: nesses meses o nMAE do sazonal ingênuo ficou entre 2,6\% e 3,0\%, e o da SVR, entre 1,2\% e 1,6\%. Na estação seca a diferença diminui. Entre julho e novembro de 2025 e entre abril e junho de 2026, o sazonal ingênuo teve nMAE menor que o XGBoost em todos os meses; a SVR e a GRU ficaram abaixo dele na maior parte desses meses, mas não em todos. Pelo RMSE mensal, a GRU teve o menor erro em 6 dos 12 meses, o XGBoost em 4 e a SVR em 2. A posição média, porém, é melhor no XGBoost (2,25) e na SVR (2,42) que na GRU (2,58), que chegou ao sexto lugar num mês; a SVR nunca ficou abaixo do quarto lugar.
+
+\begin{figure}[htb]
+\centering
+\caption{nMAE mensal de cada modelo no teste.}
+\includegraphics[width=\textwidth]{imgs/fig12_erro_por_mes_test.png}
+\label{fig:mes}
+\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+\section{Domingos, feriados e dias atípicos}
+\label{sec:res-dias}
+
+Entre 9~h e 14~h, a geração normalizada média no teste foi de 0,64 a 0,66 de segunda a sexta, 0,61 no sábado e 0,55 no domingo, com radiação média praticamente igual em todos os dias. Por unidade de radiação, o domingo gera cerca de 15\% menos que um dia útil. Uma geração menor com o mesmo céu é compatível com cortes de geração em dias de carga baixa, mas este trabalho não usou os dados de restrição do ONS para confirmar essa hipótese.
+
+Todos os modelos com clima superestimaram os domingos. O erro médio nesse dia foi de $+500$~MW na SVR, $+635$~MW na GRU, $+764$~MW na regressão linear, $+860$~MW no XGBoost, $+987$~MW no SARIMAX e $+1.007$~MW no Ridge, contra $-17$~MW no sazonal ingênuo, que repete o domingo anterior. O mesmo efeito explica a persistência: com antecedência de dois a seis dias, ela copia a geração de outro dia da semana.
+
+Os feriados mostram o mesmo fenômeno com mais força. O dia com o maior erro de previsão para D+1 no teste foi 3 de abril de 2026, Sexta-feira Santa (Figura~\ref{fig:evolucao}). O XGBoost previu 294~GWh para o dia e um pico de 36,9~GW; a geração foi de 214~GWh, com pico de 27,3~GW. As previsões emitidas sete, cinco, três dias antes, na véspera e às 5~h do próprio dia são praticamente iguais, porque a radiação observada indicava céu claro. Nenhum dos atributos do estudo marca feriados, e o calendário só conhece os dias da semana.
+
+\begin{figure}[htb]
+\centering
+\caption{Previsões do XGBoost para 3 de abril de 2026 (Sexta-feira Santa) emitidas a partir de origens diferentes, contra a geração observada.}
+\includegraphics[width=0.9\textwidth]{imgs/fig24_evolucao_previsao_dia.png}
+\label{fig:evolucao}
+\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+A Figura~\ref{fig:semana} mostra a última previsão semanal do teste, emitida às 23~h de 23 de junho de 2026. Nos dias úteis, os três melhores modelos acompanharam a curva observada. No domingo, 28 de junho, o pico observado foi de 27,7~GW, e as previsões ficaram entre 29,9 e 31,8~GW.
+
+\begin{figure}[htb]
+\centering
+\caption{Geração observada e prevista pelos três modelos de menor RMSE no teste, na última previsão semanal do teste (origem às 23~h de 23 de junho de 2026).}
+\includegraphics[width=\textwidth]{imgs/fig06_semana_teste_melhores.png}
+\label{fig:semana}
+\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+\section{Estabilidade e energia diária}
+
+Numa previsão refeita a cada hora, uma previsão que muda muito de uma origem para a seguinte é difícil de usar, mesmo que acerte na média. No teste, a revisão média da previsão de uma mesma hora entre origens consecutivas foi de 0,018\% da capacidade no XGBoost, 0,046\% no SARIMAX, 0,048\% no Ridge, cerca de 0,07\% na regressão linear e na SVR e 0,148\% na GRU. O XGBoost, que separa as amostras em poucas regiões de decisão, quase não muda a previsão de uma hora para outra. A GRU recalcula a sequência inteira de 168 horas a cada origem e é a menos estável, com percentil 95 da revisão de 0,55\% da capacidade, cerca de 260~MW.
+
+A Figura~\ref{fig:energia-lead} mostra o erro absoluto médio da energia diária prevista nas origens das 23~h para cada um dos sete dias seguintes. A SVR teve o menor erro em todos os dias, de 5,0\% em D+1 a 5,3\% em D+7, seguida da regressão linear (5,3\% a 5,6\%), do XGBoost (5,6\% a 5,9\%) e da GRU (5,6\% a 6,2\%). O sazonal ingênuo ficou em 7,9\%.
+
+\begin{figure}[htb]
+\centering
+\caption{Erro absoluto médio da energia diária, em porcentagem da energia observada, por dia previsto (origens às 23~h, teste).}
+\includegraphics[width=0.9\textwidth]{imgs/fig26_erro_energia_diaria_por_antecedencia.png}
+\label{fig:energia-lead}
+\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+\section{Efeito do clima}
+
+A Tabela~\ref{tab:clima} compara cada modelo com e sem as variáveis meteorológicas. O sazonal ingênuo e a persistência, que não usam atributos, tiveram erros idênticos nos dois experimentos, como esperado.
+
+\begin{table}[htb]
+\centering
+\caption{nRMSE com e sem clima, redução do RMSE com clima e teste de Diebold--Mariano entre as duas versões de cada modelo.}
+\label{tab:clima}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& \multicolumn{4}{c}{Teste} & \multicolumn{4}{c}{\textit{Holdout}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Modelo & Com & Sem & Redução & $p$ (DM) & Com & Sem & Redução & $p$ (DM) \\
+\midrule
+GRU & 2,88\% & 3,39\% & 14,9\% & $<$0,001 & 4,37\% & 4,76\% & 8,2\% & 0,11 \\
+XGBoost & 2,92\% & 3,29\% & 11,3\% & $<$0,001 & 3,65\% & 4,06\% & 10,0\% & $<$0,001 \\
+SVR & 2,97\% & 3,38\% & 12,1\% & $<$0,001 & 4,20\% & 4,31\% & 2,4\% & 0,58 \\
+Regressão linear & 3,10\% & 3,49\% & 11,2\% & $<$0,001 & 4,01\% & 4,33\% & 7,5\% & 0,05 \\
+Ridge & 3,25\% & 3,49\% & 6,9\% & 0,03 & 3,91\% & 4,33\% & 9,8\% & $<$0,001 \\
+SARIMAX & 3,54\% & 3,68\% & 3,7\% & $<$0,001 & 3,87\% & 4,22\% & 8,3\% & $<$0,001 \\
+\bottomrule
+\end{tabular}}
+\legend{Fonte: elaborado pelo autor. Redução = $1 - \mathrm{RMSE}_{\text{com}} / \mathrm{RMSE}_{\text{sem}}$.}
+\end{table}
+
+\begin{figure}[htb]
+\centering
+\caption{nRMSE de cada modelo com clima (cor do modelo) e sem clima (cinza), no \textit{holdout} e no teste.}
+\includegraphics[width=\textwidth]{imgs/figC1_nrmse_com_vs_sem_clima.png}
+\label{fig:clima}
+\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+No teste, o clima reduziu o RMSE de todos os modelos de forma significativa, de 3,7\% no SARIMAX a 14,9\% na GRU, e de 11\% a 12\% no XGBoost, na SVR e na regressão linear (Figura~\ref{fig:clima}). Sem clima, o melhor modelo foi o XGBoost (3,29\%), e todos os modelos continuaram melhores que o sazonal ingênuo: o histórico e o calendário sozinhos reduzem o RMSE em até 19\%. O SARIMAX ganhou pouco porque usa as variáveis exógenas de forma linear e porque seu componente sazonal repete o perfil dos dias anteriores. No \textit{holdout}, a redução foi de 2\% a 10\%, sem significância na SVR, na regressão linear e na GRU.
+
+A Figura~\ref{fig:clima-h} mostra o efeito do clima por antecedência. Sem clima, o erro cresce ao longo da semana, porque os lags envelhecem; com clima, quase não cresce. Por isso o ganho aumenta com a antecedência. Em D+1, a redução do RMSE foi de 4,5\% no XGBoost, 5,8\% na SVR, 5,7\% na regressão linear e 8,7\% na GRU; em D+7, de 12,5\%, 13,7\%, 12,4\% e 14,9\%. No SARIMAX, ela passou de 2,8\% para 3,8\%. Nas primeiras horas o ganho é quase nulo ou até negativo (na GRU, o clima aumentou o erro com uma hora de antecedência), porque a geração da origem já indica a condição do céu.
+
+\begin{figure}[htb]
+\centering
+\caption{Efeito do clima por antecedência no teste: nRMSE com clima (linha cheia) e sem clima (tracejada) e redução do RMSE com clima.}
+\includegraphics[width=\textwidth]{imgs/figC5_ganho_clima_por_antecedencia.png}
+\label{fig:clima-h}
+\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+O efeito também depende do tipo de dia (Figura~\ref{fig:ceu}). Nos dias nublados, o clima reduziu o nMAE da SVR de 2,27\% para 1,50\%, o da regressão linear de 2,49\% para 1,59\% e o da GRU de 2,30\% para 1,52\%. Nos dias parciais e claros, o ganho foi pequeno: na SVR, de 1,67\% para 1,61\% e de 1,91\% para 1,75\%. No XGBoost, o clima reduziu o erro dos dias nublados (de 2,32\% para 2,03\%) e aumentou o dos dias parciais (de 1,91\% para 2,13\%). Os dias nublados são os que o histórico não antecipa, e é neles que está o valor da informação meteorológica.
+
+\begin{figure}[htb]
+\centering
+\caption{nMAE no teste por tipo de dia (tercis do índice de céu claro), com clima (linha cheia) e sem clima (tracejada).}
+\includegraphics[width=0.9\textwidth]{imgs/figC2_erro_por_nebulosidade.png}
+\label{fig:ceu}
+\legend{Fonte: elaborado pelo autor.}
+\end{figure}
+
+\section{Robustez}
+\label{sec:res-robustez}
+
+A Tabela~\ref{tab:sementes} mostra como o erro dos modelos estocásticos varia com a semente. O XGBoost e a SVR são estáveis: no teste, o nRMSE do XGBoost ficou entre 2,92\% e 2,95\% nas cinco sementes, e o da SVR entre 2,97\% e 3,02\% nas três. A GRU não é: seu nRMSE no teste foi de 2,88\% a 3,26\% com clima e de 3,28\% a 3,82\% sem clima. A semente usada no estudo principal (42) foi a melhor das cinco com clima e a única em que a GRU superou o XGBoost e a SVR no teste. A média das cinco (3,06\%) fica entre a SVR e a regressão linear.
+
+\begin{table}[htb]
+\centering
+\caption{nRMSE (\%) no teste e no \textit{holdout} por semente: média, desvio padrão e amplitude.}
+\label{tab:sementes}
+\begin{tabular}{llcrrr}
+\toprule
+ & & & \multicolumn{2}{c}{Teste} & \textit{Holdout} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-6}
+Modelo & Clima & Sementes & Média $\pm$ desvio & Mín.--máx. & Média \\
+\midrule
+XGBoost & com & 5 & 2,94 $\pm$ 0,01 & 2,92--2,95 & 3,66 \\
+SVR & com & 3 & 2,99 $\pm$ 0,03 & 2,97--3,02 & 4,21 \\
+GRU & com & 5 & 3,06 $\pm$ 0,14 & 2,88--3,26 & 4,18 \\
+XGBoost & sem & 5 & 3,29 $\pm$ 0,02 & 3,27--3,31 & 4,06 \\
+SVR & sem & 3 & 3,39 $\pm$ 0,01 & 3,38--3,41 & 4,32 \\
+GRU & sem & 5 & 3,52 $\pm$ 0,21 & 3,28--3,82 & 4,68 \\
+\bottomrule
+\end{tabular}
+\legend{Fonte: elaborado pelo autor.}
+\end{table}
+
+O ganho do clima no teste, calculado semente a semente, foi de 9,9\% a 11,3\% no XGBoost, de 11,4\% a 12,4\% na SVR e de 7,1\% a 19,2\% na GRU. O ganho é positivo em todas as sementes, mas na GRU o tamanho dele depende da semente tanto quanto do clima.
+
+A auditoria de vazamento não encontrou problemas. A escolha dos pontos de clima refeita com o corte do \textit{holdout} reproduziu os 50 pontos usados. A capacidade recalculada só com a geração até cada uma de sete origens sorteadas do \textit{holdout} e do teste foi idêntica à usada nos sete dias previstos. A série de geração não tinha horas sem registro no período estudado, então nenhuma interpolação foi necessária. Os atributos de histórico recalculados com a série apagada depois da origem foram idênticos em 20 origens sorteadas de cada conjunto (treino, \textit{holdout} e teste), e o teste não aparece em nenhum arquivo de escolha de hiperparâmetros. O valor de cada hora anômala no histórico, refeito com a série apagada depois dela, foi o mesmo, ou seja, a substituição só usa dados anteriores. Por fim, a análise de sementes, executada em outro processo, reproduziu com a semente 42 o RMSE do estudo principal com diferença menor que 0,001~MW nos dois experimentos.
+
+\section{Discussão}
+
+As conclusões que resistem a todas as verificações são três. Primeiro, os modelos com clima superam as referências sem clima, e XGBoost e SVR estão no grupo de menor erro no teste, empatados entre si, estáveis em relação à semente e significativamente melhores que regressão linear, Ridge e SARIMAX. A GRU entrou nesse grupo com a semente do estudo, mas não com as demais. Segundo, o clima reduz o erro de todos os modelos no teste, de 11\% a 15\% nos melhores, e o ganho cresce com a antecedência e se concentra nos dias nublados e na estação chuvosa. Terceiro, nas primeiras horas o histórico importa mais que o clima, e o SARIMAX, que atualiza o estado a cada hora, erra metade dos demais com uma hora de antecedência.
+
+Outras conclusões são frágeis. A ordem entre os modelos mudou do \textit{holdout} para o teste: a GRU passou de último para primeiro lugar entre os modelos com clima, a SVR de quinto para terceiro, e o Ridge e o SARIMAX, que estavam logo atrás do XGBoost no \textit{holdout}, caíram. A GRU depende tanto da semente que sua posição não pode ser afirmada: o menor erro do teste veio da melhor de cinco sementes. A escolha de hiperparâmetros também foi afetada pela mudança de nível entre os anos: no \textit{holdout}, as configurações mais regularizadas venceram, e o Ridge escolhido ($\alpha = 10^5$) acabou pior que a regressão linear sem regularização no teste. Um único ano de treino, que começa logo depois da inclusão da MMGD, é pouco para separar o efeito do clima de mudanças lentas no nível da série.
+
+A janela móvel horária mostrou aspectos que uma origem por semana não mostra. Com o clima observado, o erro quase não cresce ao longo da semana, e o que muda com a antecedência é a parte explicada pelo histórico. A hora da origem altera pouco o erro do XGBoost. A revisão entre origens consecutivas separou modelos de erro parecido: o XGBoost muda a previsão quatro vezes menos que a SVR de uma hora para outra. E parte da variação da geração não vem do tempo: domingos e feriados geram menos com o mesmo céu, e todos os modelos com clima os superestimaram. Como o clima usado é o observado, as reduções de erro medidas aqui são o máximo que o clima pode trazer; com uma previsão meteorológica, o ganho seria menor e cairia com a antecedência.
