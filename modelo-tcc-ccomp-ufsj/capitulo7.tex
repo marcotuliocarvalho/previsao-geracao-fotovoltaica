@@ -1,0 +1,27 @@
+\chapter{Conclusão}
+\label{cap:conclusao}
+
+Este trabalho comparou oito métodos de previsão horária da geração solar fotovoltaica agregada no Brasil, com até sete dias de antecedência, em janela móvel. A série nacional foi construída com os dados do ONS, incluindo a MMGD, e combinada com os dados meteorológicos observados em 50 pontos sobre as usinas cadastradas pela ANEEL. O alvo foi a geração normalizada por uma capacidade estimada usina a usina, com defasagem de oito dias, e os dados foram divididos em três anos de treino, \textit{holdout} e teste.
+
+No teste, GRU (nRMSE de 2,88\%), XGBoost (2,92\%) e SVR (2,97\%) tiveram os menores erros, 29\%, 28\% e 27\% abaixo do sazonal ingênuo, sem diferença significativa entre os três. XGBoost e SVR foram estáveis em relação à semente; a GRU não foi, e seu resultado veio da melhor de cinco sementes. Retirar as variáveis meteorológicas aumentou o erro de todos os modelos, e o ganho das variáveis meteorológicas cresce com a antecedência, de 5\% a 9\% em D+1 para 12\% a 15\% em D+7 nos melhores modelos. O SARIMAX tem o menor erro com uma hora de antecedência (1,33\%). A geração normalizada por unidade de radiação caiu de 1,04 no treino para 0,91 no teste, e domingos e feriados, com menos geração para o mesmo céu, foram superestimados por todos os modelos com dados meteorológicos.
+
+\section{Limitações}
+
+A principal limitação é o uso dos dados meteorológicos observados: os modelos recebem a reanálise ERA5 também no teste, como se a previsão meteorológica fosse perfeita, e os erros medidos são um limite inferior dos erros em operação. O treino tem só um ano e começa logo depois da inclusão da MMGD, quando a geração normalizada estava acima do nível dos anos seguintes; essa mudança de nível, isto é, a queda da geração por unidade de radiação de um ano para o outro, não foi modelada. Na operação, o dado do ONS chega com atraso, o que reduziria a vantagem do SARIMAX nas primeiras horas.
+
+Os dados meteorológicos também têm limitações espaciais. As variáveis entram como uma média nacional, que não distingue uma nuvem no Nordeste de uma no Sudeste. Além disso, os 50 pontos foram posicionados sobre as usinas centralizadas do SIGA, porque a MMGD não tem coordenadas no cadastro, embora a MMGD tenha respondido por 63\% da capacidade média no treino. Assim, as condições meteorológicas das regiões com muita geração distribuída pode estar mal representado. Por fim, os cortes de geração e os feriados não foram modelados.
+
+\section{Trabalhos futuros}
+
+\begin{itemize}
+\item repetir a avaliação com a previsão meteorológica disponível em cada origem;
+\item incluir os dados de restrição de geração, a carga prevista e um indicador de feriados nacionais, com o dia anterior e o seguinte;
+\item acrescentar atributos de geometria solar, como a duração do dia e a radiação no topo da atmosfera, que são calculados com exatidão e valem também no experimento sem dados meteorológicos;
+\item usar as variáveis meteorológicas de cada ponto ou região como atributos separados, ou prever cada submercado e somar as previsões, para aproveitar a informação local;
+\item organizar previsões e erros em um cubo OLAP, para explorar o desempenho por região, estação do ano e tipo de dia;
+\item re-treinar os modelos periodicamente ao longo da janela móvel para acompanhar a mudança de nível da geração por unidade de radiação;
+\item combinar o SARIMAX nas primeiras horas com um modelo não linear no restante do horizonte;
+\item treinar a GRU com várias sementes e reportar a média dos resultados, já que seu erro variou muito com a inicialização;
+\item zerar a previsão nas horas sem Sol, eliminando o erro noturno do XGBoost;
+\item posicionar pontos meteorológicos também sobre a MMGD.
+\end{itemize}

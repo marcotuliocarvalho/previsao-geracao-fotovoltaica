@@ -1,0 +1,122 @@
+%% =========================================================================
+%% ufsj-abnTeX2 v-1.3 (2026/10/19): Modelo de Trabalho de Conclusão de
+%% Curso do Bacharelado em Ciência da Computação da UFSJ, baseado no abnTeX2.
+%% Copyright 2024-2026 Daniel Madeira -- LPPL 1.3c (ver README.md)
+%%
+%% COMO USAR ESTE ARQUIVO
+%%  - Preencha apenas os campos dos blocos numerados de 1 a 5, marcados com
+%%    >>> PREENCHER <<<. Os blocos marcados com (OPCIONAL) podem ser
+%%    apagados ou comentados com %.
+%%  - Escreva o texto do trabalho nos arquivos capitulo*.tex (bloco 6).
+%%  - NÃO altere a formatação: ela é definida pela classe ufsj-abntex2.cls,
+%%    conforme a IN do curso (https://ccomp.ufsj.edu.br/documentos).
+%%  - Campos obrigatórios não preenchidos aparecem em vermelho no PDF e
+%%    geram avisos "Campo obrigatorio nao preenchido" no log.
+%%  - Capa, folha de rosto, folha de aprovação, listas e sumário são
+%%    gerados automaticamente. As listas de ilustrações, quadros, tabelas e
+%%    algoritmos só aparecem se o trabalho tiver esses elementos.
+%% =========================================================================
+
+\documentclass{ufsj-abntex2}
+
+% Se precisar de algum pacote extra, carregue-o aqui com \usepackage.
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+
+% =========================================================================
+% 1. DADOS DO TRABALHO                                    >>> PREENCHER <<<
+% =========================================================================
+\titulo{Previsão horária de uma semana de geração solar fotovoltaica no Brasil}
+\autor{Marco Túlio Moreira Côrtes Carvalho}
+\data{2026}
+\datadefesa{17 de dezembro de 2026}       % ex.: 15 de julho de 2026
+
+% =========================================================================
+% 2. BANCA EXAMINADORA                                    >>> PREENCHER <<<
+%    Formato: {Nome completo}{Instituição}
+% =========================================================================
+\orientador{Edimilson Batista dos Santos}{UFSJ}
+% \coorientador{NOME DO COORIENTADOR}{UFSJ}   % (OPCIONAL) apague se não houver
+\avaliador{Milene Barbosa Carvalho}{UFSJ}         % repita a linha para cada membro
+\avaliador{Flávio Luiz Schiavoni}{UFSJ}
+
+% =========================================================================
+% 3. REFERÊNCIAS                                          >>> PREENCHER <<<
+%    Cadastre suas referências no arquivo abaixo (formato BibLaTeX).
+% =========================================================================
+\addbibresource{bibliografia.bib}
+
+% =========================================================================
+% 4. RESUMO E ABSTRACT                                    >>> PREENCHER <<<
+%    Formato: {texto}{palavras-chave separadas por ponto}
+% =========================================================================
+\textoresumo{%
+ A geração solar fotovoltaica cresce rapidamente no Brasil, e prevê-la com vários dias de antecedência ajuda a planejar a operação do sistema elétrico \parencite{inman2013,antonanzas2016}. Este trabalho compara oito métodos de previsão horária da geração fotovoltaica agregada no Brasil, com até sete dias de antecedência, em janela móvel: a cada hora sai uma nova previsão das 168 horas seguintes. Os métodos são o sazonal ingênuo, a persistência diária, a regressão linear, a regressão Ridge, o SARIMAX, a SVR, o XGBoost e a rede neural recorrente GRU. Os dados da geração vêm do ONS \parencite{onsgeracao2026}, e os dados meteorológicos, do Open-Meteo \parencite{zippenfenig2023}, em 50 pontos posicionados sobre as usinas cadastradas pela ANEEL. Em todos os períodos, os dados meteorológicos são os observados (reanálise), o que torna os erros um limite inferior do que se teria na operação. Para verificar se os dados meteorológicos interferem na previsão, o estudo é repetido sem as variáveis meteorológicas. Os dados são divididos em três anos: treino, \textit{holdout} e teste. No teste, GRU, XGBoost e SVR tiveram os menores erros, com nRMSE de 2,88\%, 2,92\% e 2,97\% da capacidade, 27\% a 29\% abaixo do sazonal ingênuo, sem diferença significativa entre os três; XGBoost e SVR variaram pouco entre sementes aleatórias, e a GRU, muito. As variáveis meteorológicas reduziram o RMSE de todos os modelos no teste, de 11\% a 15\% nos melhores, e o ganho cresce com a antecedência e se concentra nos dias nublados. A geração normalizada por unidade de radiação caiu de um ano para o outro, o que fez os modelos de regressão superestimarem a energia do teste em 2,5\% a 3,5\%.
+}{Geração fotovoltaica. Previsão de geração. Janela móvel. Aprendizado de máquina. Sistemas elétricos.}
+
+\textoabstract{%
+ Photovoltaic generation is growing quickly in Brazil, and forecasting it several days ahead helps plan power system operation \parencite{inman2013,antonanzas2016}. This work compares eight methods for hourly forecasting of aggregate photovoltaic generation in Brazil up to seven days ahead, using a rolling window: every hour a new forecast of the next 168 hours is issued. The methods are seasonal naive, daily persistence, linear regression, Ridge regression, SARIMAX, SVR, XGBoost and a GRU recurrent neural network. Generation data come from ONS \parencite{onsgeracao2026}, and weather data from Open-Meteo \parencite{zippenfenig2023}, at 50 points placed over the plants registered by ANEEL. All periods use observed weather (reanalysis), so the errors are a lower bound of what would be obtained in operation. To measure the effect of weather, the study is repeated without the meteorological variables. The data are split into three years: training, holdout and test. On the test set, GRU, XGBoost and SVR had the lowest errors, with nRMSE of 2.88\%, 2.92\% and 2.97\% of capacity, 27\% to 29\% below seasonal naive, with no significant difference among them; XGBoost and SVR varied little across random seeds, while the GRU varied strongly. Weather reduced the RMSE of every model on the test set, by 11\% to 15\% for the best ones, and the gain grows with lead time and is concentrated on cloudy days. Normalized generation per unit of radiation fell from one year to the next, which made the regression models overestimate test-year energy by 2.5\% to 3.5\%.
+}{Photovoltaic generation. Power forecasting. Rolling origin. Machine learning. Power systems.}
+
+% =========================================================================
+% 5. ELEMENTOS OPCIONAIS                                         (OPCIONAL)
+%    Apague ou comente (%) os que não quiser usar.
+% =========================================================================
+% \textodedicatoria{...}
+% \textoagradecimentos{...}
+% \textoepigrafe{...}{...}
+
+% Lista de abreviaturas e siglas. Formato: \sigla{SIGLA}{significado}
+\sigla{ARIMA}{\textit{Autoregressive Integrated Moving Average} (modelo autorregressivo integrado de médias móveis)}
+\sigla{ECMWF}{\textit{European Centre for Medium-Range Weather Forecasts} (Centro Europeu de Previsões Meteorológicas de Médio Prazo)}
+\sigla{GRU}{\textit{Gated Recurrent Unit} (unidade recorrente com portas)}
+\sigla{MAE}{\textit{Mean Absolute Error} (erro absoluto médio)}
+\sigla{MMGD}{Micro e minigeração distribuída}
+\sigla{nMAE}{MAE normalizado pela capacidade}
+\sigla{NWP}{\textit{Numerical Weather Prediction} (previsão numérica do tempo)}
+\sigla{nRMSE}{RMSE normalizado pela capacidade}
+\sigla{OLAP}{\textit{Online Analytical Processing} (processamento analítico \textit{on-line})}
+\sigla{ONS}{Operador Nacional do Sistema Elétrico}
+\sigla{RBF}{\textit{Radial Basis Function} (função de base radial)}
+\sigla{RMSE}{\textit{Root Mean Squared Error} (raiz do erro quadrático médio)}
+\sigla{SARIMAX}{\textit{Seasonal Autoregressive Integrated Moving Average with Exogenous Regressors} (modelo autorregressivo integrado de médias móveis sazonal com regressores exógenos)}
+\sigla{SVR}{\textit{Support Vector Regression} (regressão por vetores de suporte)}
+\sigla{XGBoost}{\textit{Extreme Gradient Boosting}}
+
+% =========================================================================
+% A PARTIR DAQUI, ALTERE APENAS A LISTA DE CAPÍTULOS E O BLOCO 7
+% =========================================================================
+\begin{document}
+
+% Capa, folha de rosto, folha de aprovação, dedicatória, agradecimentos,
+% epígrafe, resumos, listas e sumário (gerados automaticamente)
+\elementospretextuais
+
+% =========================================================================
+% 6. CAPÍTULOS                                            >>> PREENCHER <<<
+%    Um arquivo .tex por capítulo; acrescente ou remova linhas conforme
+%    necessário.
+% =========================================================================
+\include{prefacio}
+\include{capitulo1}
+\include{capitulo2}
+\include{capitulo3}
+\include{capitulo4}
+\include{capitulo5}
+\include{capitulo6}
+\include{capitulo7}
+
+% Referências (geradas automaticamente a partir do bloco 3)
+\elementospostextuais
+
+% =========================================================================
+% 7. APÊNDICES E ANEXOS                                          (OPCIONAL)
+%    Comente (%) a linha correspondente se não houver.
+% =========================================================================
+% \include{apendices}
+% \include{anexos}
+
+\end{document}
