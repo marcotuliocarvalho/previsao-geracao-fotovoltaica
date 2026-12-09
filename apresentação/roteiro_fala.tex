@@ -1,0 +1,250 @@
+%% Roteiro de fala da defesa, tela a tela (acompanha apresentacao.tex)
+%% Compilar: latexmk -pdf roteiro_fala.tex
+\documentclass[12pt,a4paper]{article}
+\usepackage[brazil]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ufsj}{RGB}{195,59,64}
+\setlength{\parindent}{0pt}
+% \tela{nº no PDF}{nº no rodapé}{título}{tempo}{tempo acumulado}
+\newcommand{\tela}[5]{\needspace{7\baselineskip}\bigskip
+  {\color{ufsj}\large\bfseries Tela #1 --- #3}\hfill{\small #2 \textbullet\ #4 \textbullet\ até #5}\par
+  {\color{ufsj}\hrule}\smallskip}
+\newenvironment{fala}{\setlength{\parskip}{6pt}}{\par}
+\newcommand{\nota}[2]{\par\smallskip{\small\color{black!60}\textbf{#1:} #2\par}}
+\title{Roteiro de fala da defesa\\\large Previsão horária de uma semana de geração solar fotovoltaica no Brasil}
+\author{}\date{}
+\begin{document}
+\maketitle
+\vspace{-1.8cm}
+
+O texto em preto é para ser dito; as notas em cinza, não. No cabeçalho de cada tela estão o número no rodapé do slide, o tempo da tela e o tempo acumulado ao sair dela. Os tempos são estimativas para uma fala de cerca de 130 palavras por minuto. O limite da defesa é de 20 minutos: mesmo a 110 palavras por minuto, a fala cabe nele. Pontos de controle: saia da tela 9 antes de 8 minutos e da tela 16 antes de 16 minutos.
+
+\begin{center}\small
+\begin{tabular}{rllrr}
+\toprule
+Tela & Rodapé & Título & Tempo & Acumulado \\
+\midrule
+1 & capa & Capa & 0:25 & 0:25 \\
+2 & 1/15 & Roteiro & 0:10 & 0:35 \\
+3 & divisória & Introdução & 0:02 & 0:37 \\
+4 & 2/15 & Contexto e problema & 1:25 & 2:02 \\
+5 & 3/15 & Perguntas e métodos & 1:00 & 3:02 \\
+6 & divisória & Metodologia & 0:02 & 3:04 \\
+7 & 4/15 & Dados & 1:20 & 4:24 \\
+8 & 5/15 & Série e divisão & 1:05 & 5:29 \\
+9 & 6/15 & Protocolo & 1:10 & 6:39 \\
+10 & divisória & Resultados & 0:02 & 6:41 \\
+11 & 7/15 & Métricas no teste & 1:10 & 7:51 \\
+12 & 8/15 & Comparação estatística & 1:05 & 8:56 \\
+13 & 9/15 & Erro por antecedência & 1:15 & 10:11 \\
+14 & 10/15 & Domingos e feriados & 1:10 & 11:21 \\
+15 & 11/15 & Efeito do clima & 1:00 & 12:21 \\
+16 & 12/15 & Ganho do clima por antecedência & 1:05 & 13:26 \\
+17 & 13/15 & Robustez & 1:20 & 14:46 \\
+18 & divisória & Conclusão & 0:02 & 14:48 \\
+19 & 14/15 & Conclusões & 0:50 & 15:38 \\
+20 & 15/15 & Limitações e trabalhos futuros & 0:50 & 16:28 \\
+21 & final & Obrigado! Perguntas? & 0:10 & 16:38 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Se estiver atrasado:} na tela 9, diga só o número de previsões e o nRMSE; na tela 12, pule o erro noturno do XGBoost; na tela 20, cite só o clima observado e a previsão do tempo real. Não corte as telas 11, 15 e 19.
+
+\clearpage
+\tela{1}{capa}{Capa}{0:25}{0:25}
+\begin{fala}
+Bom dia a todos. Meu nome é Marco Túlio, e agradeço à banca pela presença e ao professor Edimilson pela orientação. Vou apresentar o meu trabalho de conclusão de curso, sobre a previsão horária de uma semana de geração solar fotovoltaica no Brasil.
+\end{fala}
+\nota{Atenção}{Ajuste a saudação ao horário. Cite os membros da banca pelo nome.}
+
+\tela{2}{1/15}{Roteiro}{0:10}{0:35}
+\begin{fala}
+A apresentação tem quatro partes: o problema, a metodologia, os resultados e a conclusão.
+\end{fala}
+
+\tela{3}{divisória}{Introdução}{0:02}{0:37}
+\nota{Atenção}{Passe direto, sem falar.}
+
+\tela{4}{2/15}{Contexto e problema}{1:25}{2:02}
+\begin{fala}
+A geração solar cresceu muito rápido no Brasil. Pela estimativa deste trabalho, a capacidade em operação era de cerca de 20 gigawatts em junho de 2023 e chegou a 52 em junho de 2026.
+
+O operador do sistema precisa saber com antecedência quanto dessa energia vai estar disponível, para programar as outras fontes. Só que a geração solar varia com as nuvens e também com os cortes de geração, que acontecem quando o próprio operador manda reduzir a produção.
+
+O que eu faço aqui é prever a geração do país inteiro, hora a hora, até sete dias à frente, ou seja, 168 horas. A janela é móvel: a cada hora sai uma nova previsão para as 168 horas seguintes.
+
+Um ponto importante desde já: os modelos recebem o clima observado, da reanálise ERA5, no lugar de uma previsão do tempo. É como se a previsão do tempo fosse perfeita. Então os erros que vou mostrar são um limite inferior do que se teria na operação real.
+\end{fala}
+\nota{Apontar}{os valores de 20 e 52 GW; depois, a última linha, sobre o limite inferior.}
+
+\tela{5}{3/15}{Perguntas e métodos}{1:00}{3:02}
+\begin{fala}
+O trabalho responde a duas perguntas. A primeira: qual modelo prevê melhor? A segunda: quanto a informação do clima reduz o erro?
+
+Para isso, comparei oito métodos, em três grupos. As referências são regras simples: o sazonal ingênuo repete a mesma hora de uma semana atrás, e a persistência repete a mesma hora do último dia conhecido. Depois vêm os lineares: regressão linear, Ridge, que é uma regressão com regularização, e SARIMAX, um modelo clássico de séries temporais. E os não lineares: SVR, XGBoost, que é baseado em árvores de decisão, e GRU, que é uma rede neural recorrente.
+
+Para responder à segunda pergunta, treinei os mesmos modelos duas vezes, com e sem clima. A diferença de erro entre as duas versões mede o quanto o clima ajuda.
+\end{fala}
+\nota{Apontar}{cada grupo de modelos enquanto fala dele.}
+
+\tela{6}{divisória}{Metodologia}{0:02}{3:04}
+\nota{Atenção}{Passe direto. Se quiser, diga só: ``Agora, como isso foi feito.''}
+
+\tela{7}{4/15}{Dados}{1:20}{4:24}
+\begin{fala}
+A geração vem do ONS, usina a usina, em base horária. Ela inclui a micro e minigeração distribuída, a MMGD, que são principalmente os painéis em telhados. Em maio de 2026 o ONS trocou o nome de quase todas as usinas, e por isso precisei reconectar 302 nomes a 157 usinas.
+
+O clima vem do Open-Meteo, com oito variáveis, como radiação e temperatura, em 50 pontos do país. Esses pontos viram uma média nacional, ponderada pela capacidade.
+
+A capacidade eu estimei a partir da própria geração: em geral, 95\% do máximo que cada usina gerou no último ano. O cálculo usa dados com oito dias de atraso. Como a previsão vai até sete dias, isso garante que a capacidade de qualquer hora prevista já é conhecida no momento da previsão.
+
+O alvo dos modelos é a geração dividida por essa capacidade. Assim o modelo aprende o efeito do sol e das nuvens, e não o crescimento do parque.
+\end{fala}
+\nota{Apontar}{a fórmula do alvo, na última linha.}
+
+\tela{8}{5/15}{Série e divisão}{1:05}{5:29}
+\begin{fala}
+Esta figura mostra o efeito da normalização. Em cima, a linha preta é o pico diário de geração, e a azul é a capacidade estimada. Dá para ver o crescimento do parque. O salto em abril de 2023 é a entrada da MMGD nos dados do ONS, e é por isso que o treino só começa depois dele.
+
+Embaixo está a mesma série dividida pela capacidade. A tendência de crescimento some, e sobram a variação do ano e a variação das nuvens.
+
+As cores mostram a divisão no tempo, com um ano para cada parte: azul é o treino, laranja é o \textit{holdout}, usado para escolher os hiperparâmetros, e verde é o teste.
+\end{fala}
+\nota{Apontar}{no painel (a), o salto de 2023; no painel (b), a faixa quase toda entre 0,5 e 1; por fim, as três cores.}
+\nota{Atenção}{Se perguntarem do pico perto de 2 no painel (b): a capacidade tem 8 dias de atraso e demora a reagir à entrada da MMGD. O trecho fica fora do treino.}
+
+\tela{9}{6/15}{Protocolo}{1:10}{6:39}
+\begin{fala}
+O teste só foi usado na avaliação final. São 8.593 origens, e cada origem é um momento em que uma previsão é feita. Com 168 horas cada, isso dá mais de 1 milhão e 400 mil previsões por modelo.
+
+Cada modelo com clima recebe 41 atributos: clima, calendário e o histórico recente da geração. Sem clima, ficam 34.
+
+No treino, procurei horas anômalas com regras físicas e com o algoritmo Isolation Forest. Foram 89 horas, que receberam peso zero.
+
+A métrica principal é o nRMSE, que é o RMSE dividido pela capacidade média. O \textit{skill} diz quanto cada modelo melhora em relação ao sazonal ingênuo. E, para saber se uma diferença é real ou acaso, usei o teste de Diebold--Mariano, com correção para múltiplas comparações, e intervalos de confiança por \textit{bootstrap}.
+\end{fala}
+\nota{Apontar}{o número de origens; depois, a linha das métricas.}
+\nota{Atenção}{Não leia a lista. Quem quiser detalhe pergunta na arguição.}
+
+\tela{10}{divisória}{Resultados}{0:02}{6:41}
+\nota{Atenção}{Passe direto. Faça uma pausa curta: começa a parte principal.}
+
+\tela{11}{7/15}{Métricas no teste}{1:10}{7:51}
+\begin{fala}
+Este é o resultado principal, no ano de teste. Os modelos estão em ordem de nRMSE, do menor erro para o maior.
+
+A GRU teve 2,88\%, o XGBoost 2,92\% e a SVR 2,97\%. As duas referências ficaram embaixo: o sazonal ingênuo com 4,05\% e a persistência com 4,67\%. Na última coluna, o \textit{skill} mostra que os três primeiros erram de 27\% a 29\% menos que o sazonal ingênuo.
+
+Para dar uma ideia de escala, 2,9\% equivale a cerca de 1,4 gigawatt, numa capacidade média de 48.
+
+Notem também que os intervalos de confiança dos três primeiros se sobrepõem. Isso leva à próxima tela.
+\end{fala}
+\nota{Apontar}{as três primeiras linhas; a linha do sazonal ingênuo; a coluna do intervalo de confiança.}
+
+\tela{12}{8/15}{Comparação estatística}{1:05}{8:56}
+\begin{fala}
+Apesar da ordem na tabela, GRU, XGBoost e SVR estão empatados. As diferenças entre eles são de menos de 0,1 ponto percentual, e o teste estatístico não mostra diferença significativa.
+
+O que é significativo: todos os modelos com clima superam o sazonal ingênuo, e os três melhores superam a regressão linear, que por sua vez supera Ridge e SARIMAX.
+
+O XGBoost tem um detalhe. O erro absoluto médio dele é alto, de cerca de mil megawatts, porque ele prevê uns 0,7 gigawatt à noite, quando o certo seria zero. Isso se corrige zerando a previsão nas horas sem sol.
+
+E há um viés: com exceção do SARIMAX, os modelos ajustados superestimam a energia do teste, entre 2,5\% e 3,5\%. Volto a isso na parte de robustez.
+\end{fala}
+\nota{Apontar}{a palavra ``empatados''.}
+\nota{Atenção}{O slide não diz que o SARIMAX é exceção no viés: ele subestimou a energia em 1,6\%. Diga isso em voz alta.}
+
+\tela{13}{9/15}{Erro por antecedência}{1:15}{10:11}
+\begin{fala}
+Aqui o eixo horizontal é a antecedência, de 1 a 168 horas, e o vertical é o erro.
+
+As linhas dos modelos com clima são quase planas. No XGBoost, o erro vai de 2,84\% no primeiro dia para 2,94\% no sétimo. Isso acontece porque o clima é observado: a informação do sétimo dia é tão boa quanto a do primeiro. Com uma previsão do tempo real, esse erro cresceria.
+
+A exceção está no canto esquerdo, na linha verde-água, que é o SARIMAX. Com uma hora de antecedência ele erra 1,33\%, cerca de metade dos outros, porque se atualiza com a última geração observada. Mas a vantagem dura pouco: a partir da quinta hora, ele fica atrás de todos os outros modelos com clima.
+\end{fala}
+\nota{Apontar}{primeiro os eixos; depois as linhas planas embaixo; por fim, a subida do SARIMAX à esquerda.}
+\nota{Atenção}{Na legenda, ``Seasonal Naive'' é o sazonal ingênuo. Há duas linhas verdes: a regressão linear é a verde-escura.}
+
+\tela{14}{10/15}{Domingos e feriados}{1:10}{11:21}
+\begin{fala}
+Onde os modelos mais erram? Nos domingos e feriados. No domingo, o país gera cerca de 15\% menos para a mesma radiação. Uma explicação provável são os cortes de geração, porque o consumo é menor, mas os dados que usei não permitem confirmar isso.
+
+Todos os modelos com clima superestimam o domingo, entre 500 e mil megawatts em média.
+
+O gráfico mostra o pior dia do teste, a Sexta-feira Santa de 2026. A linha preta é o que foi gerado, e as azuis são as previsões do XGBoost feitas em momentos diferentes. Elas quase coincidem: chegar mais perto do dia não ajudou, porque nenhum atributo avisa o modelo de que é feriado. Ele previu 294 gigawatts-hora, e foram gerados 214.
+\end{fala}
+\nota{Apontar}{a distância entre a linha preta e as azuis, ao meio-dia.}
+
+\tela{15}{11/15}{Efeito do clima}{1:00}{12:21}
+\begin{fala}
+Agora a segunda pergunta: quanto o clima ajuda? A tabela mostra o erro de cada modelo com e sem clima.
+
+No teste, o clima reduziu o erro de todos, e a redução é estatisticamente significativa em todos os casos. Nos três melhores modelos, ela vai de 11\% a 15\%. O SARIMAX ganhou menos, 3,7\%, porque usa o clima de forma linear e já repete o perfil dos dias anteriores.
+
+Sem clima, o melhor foi o XGBoost, com 3,29\%. Ou seja, só com histórico e calendário já dá para superar bem o sazonal ingênuo, que tem 4,05\%.
+\end{fala}
+\nota{Apontar}{a coluna ``Redução''.}
+\nota{Atenção}{Se perguntarem do \textit{holdout}: lá o clima também reduziu o erro de todos (2\% a 10\%), mas sem significância na regressão linear ($p=0{,}052$), na GRU ($p=0{,}11$) e na SVR ($p=0{,}58$).}
+
+\tela{16}{12/15}{Ganho do clima por antecedência}{1:05}{13:26}
+\begin{fala}
+Esse ganho não é igual ao longo da semana. No gráfico da esquerda, a linha cheia é com clima, e a tracejada, sem clima. As tracejadas sobem com a antecedência, porque o histórico vai envelhecendo.
+
+O gráfico da direita mostra a redução do erro. No XGBoost, ela passa de 4,5\% no primeiro dia para 12,5\% no sétimo. Nas primeiras horas o ganho é pequeno, porque a geração recente já indica como está o céu.
+
+O ganho também se concentra nos dias nublados. Neles, o erro absoluto da SVR cai de 2,27\% para 1,50\%. Faz sentido: o dia nublado é justamente o que o histórico não consegue antecipar.
+\end{fala}
+\nota{Apontar}{à esquerda, a distância entre cheias e tracejadas; à direita, a linha laranja do XGBoost.}
+\nota{Atenção}{No gráfico (b), GRU e Ridge ficam abaixo de zero nas primeiras horas. Na GRU, o erro sobe nas pontas da sequência porque uma das direções da rede ainda não acumulou contexto.}
+
+\tela{17}{13/15}{Robustez}{1:20}{14:46}
+\begin{fala}
+Para saber se os resultados dependem do acaso, treinei de novo com outras sementes aleatórias. XGBoost e SVR quase não mudaram. A GRU variou de 2,88\% a 3,26\%, com média de 3,06\%. O primeiro lugar dela na tabela veio da melhor das cinco sementes. Por isso eu recomendo XGBoost ou SVR. Já o ganho do clima foi positivo em todas as sementes.
+
+Também fiz uma auditoria de vazamento: apaguei os dados posteriores a cada origem, refiz os cálculos e não encontrei problemas.
+
+Por fim, o viés que mencionei. A razão entre geração e radiação caiu de 1,04 no treino para 0,95 no \textit{holdout} e 0,91 no teste. Pode ser efeito de mais cortes de geração ou da forma de estimar a capacidade; os dados não separam as duas causas. E a ordem dos modelos mudou: a GRU foi a última entre os modelos com clima no \textit{holdout} e a primeira no teste.
+\end{fala}
+\nota{Apontar}{a linha da GRU; depois, a sequência 1,04, 0,95 e 0,91.}
+\nota{Atenção}{Diga o ponto fraco da GRU antes que a banca pergunte.}
+
+\tela{18}{divisória}{Conclusão}{0:02}{14:48}
+\nota{Atenção}{Passe direto, sem falar.}
+
+\tela{19}{14/15}{Conclusões}{0:50}{15:38}
+\begin{fala}
+Voltando às duas perguntas.
+
+Qual modelo prevê melhor? GRU, XGBoost e SVR empatam, com erro de 27\% a 29\% menor que o do sazonal ingênuo. Entre eles, XGBoost e SVR são os mais confiáveis, porque quase não mudam com a semente.
+
+Quanto o clima ajuda? Ele reduz o erro de todos os modelos, de 11\% a 15\% nos melhores, e ajuda mais nos dias distantes e nos dias nublados.
+
+E, nas primeiras horas, o histórico recente vale mais que o clima: ali o melhor é o SARIMAX.
+\end{fala}
+\nota{Atenção}{Fale devagar e olhe para a banca. É o que ela deve lembrar.}
+
+\tela{20}{15/15}{Limitações e trabalhos futuros}{0:50}{16:28}
+\begin{fala}
+A principal limitação é o clima observado. O próximo passo natural é repetir o estudo com a previsão do tempo que estaria disponível em cada origem.
+
+Além disso, o treino tem só um ano, o dado do ONS chega com atraso na prática, e o clima entra como média nacional, com pontos que seguem as grandes usinas e não a MMGD. Cortes e feriados também não foram modelados.
+
+Para o futuro, proponho incluir dados de restrição, carga e feriados, retreinar os modelos periodicamente e combinar o SARIMAX nas primeiras horas com um modelo não linear no resto da semana.
+\end{fala}
+\nota{Apontar}{a coluna da esquerda e, ao citar cada solução, a da direita.}
+
+\tela{21}{final}{Obrigado! Perguntas?}{0:10}{16:38}
+\begin{fala}
+Era isso que eu tinha para apresentar. Muito obrigado pela atenção. Fico à disposição para as perguntas.
+\end{fala}
+\nota{Atenção}{Deixe esta tela aberta. Tenha o PDF da monografia e o guia da defesa à mão.}
+
+\end{document}
