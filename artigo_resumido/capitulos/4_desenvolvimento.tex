@@ -3,7 +3,7 @@
 
 \section{Implementação}
 
-O estudo foi implementado em Python 3.12, em um script que executa todas as etapas em sequência, com pandas, scikit-learn, statsmodels, XGBoost e PyTorch. O XGBoost e a GRU foram treinados em uma GPU NVIDIA GeForce RTX 3050; os demais modelos rodam em CPU. Verificações automáticas confirmam que as janelas alvo dos conjuntos não se sobrepõem e que os atributos de 40 origens não mudam quando a série é apagada depois da origem. Cada experimento completo levou de 17 a 27 minutos.
+O código está disponível em \url{https://github.com/marcotuliocarvalho/previsao-geracao-fotovoltaica}. O estudo foi implementado em Python 3.12, em um script que executa todas as etapas em sequência, com pandas, scikit-learn, statsmodels, XGBoost e PyTorch. O XGBoost e a GRU foram treinados em uma GPU NVIDIA GeForce RTX 3050; os demais modelos rodam em CPU. Verificações automáticas confirmam que as janelas alvo dos conjuntos não se sobrepõem e que os atributos de 40 origens não mudam quando a série é apagada depois da origem. Cada experimento completo levou de 17 a 27 minutos.
 
 O código é dividido em módulos que seguem a ordem da metodologia: coleta dos dados do ONS e do Open-Meteo, construção da série e da capacidade, divisão temporal, tratamento de anomalias, montagem das amostras, ajuste dos modelos, análises e figuras. Todos os parâmetros do estudo, como datas de corte, grades de hiperparâmetros e sementes, ficam num único arquivo de configuração, e o experimento sem clima é obtido mudando apenas uma opção desse arquivo. A semente aleatória é fixa (42) em todos os modelos.
 
