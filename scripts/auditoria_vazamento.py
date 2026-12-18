@@ -1,14 +1,14 @@
 """Auditoria de vazamento de dados, além das checagens automáticas de pipeline/experiment.py.
 
-    python scripts/auditoria_vazamento.py                       # experimento com_clima
-    python scripts/auditoria_vazamento.py --experimento sem_clima --origens-lag 30 --origens-capacidade 10
+    python scripts/auditoria_vazamento.py                       # experimento com_meteo
+    python scripts/auditoria_vazamento.py --experimento sem_meteo --origens-lag 30 --origens-capacidade 10
 
 Lê os dados locais e os resultados salvos; não re-treina modelos. Verificações:
 
-  1. pontos de clima: a escolha refeita com o corte do holdout reproduz data/weather/points.json;
+  1. pontos meteorológicos: a escolha refeita com o corte do holdout reproduz data/weather/points.json;
   2. capacidade: recalculada com a geração apagada depois de origens sorteadas do holdout e do
      teste, é idêntica à usada nas 168 horas previstas (total e participação de cada estado, que
-     pondera o clima);
+     pondera os dados meteorológicos);
   3. preenchimento: nenhuma hora sem registro de geração no período usado, e o valor de cada hora
      anômala do treino no histórico, refeito com a série apagada depois dela, é o mesmo (só usa
      dados anteriores);
@@ -32,7 +32,7 @@ import sys
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--experimento", choices=["com_clima", "sem_clima"], default="com_clima")
+    ap.add_argument("--experimento", choices=["com_meteo", "sem_meteo"], default="com_meteo")
     ap.add_argument("--origens-capacidade", type=int, default=7,
                     help="origens sorteadas (holdout + teste) para recalcular a capacidade")
     ap.add_argument("--origens-lag", type=int, default=20, help="origens sorteadas por conjunto para os lags")
@@ -64,7 +64,7 @@ def main():
     timeline, builder, split, outliers = build_dataset()
     HOUR = pd.Timedelta(hours=1)
 
-    # 1) pontos de clima ------------------------------------------------------------------------
+    # 1) pontos meteorológicos ------------------------------------------------------------------------
     meta_path = config.WEATHER_POINTS_PATH.with_name("points_meta.json")
     meta_cutoff = json.loads(meta_path.read_text()).get("cutoff") if meta_path.exists() else None
     used = load_points(config.WEATHER_POINTS_PATH)
@@ -77,7 +77,7 @@ def main():
     max_w = (float(np.abs(a[["weight_in_state", "state_share_train"]].to_numpy()
                           - b[["weight_in_state", "state_share_train"]].to_numpy()).max())
              if same_points else None)
-    record("pontos_de_clima",
+    record("pontos_meteorologicos",
            same_points and max_w < 1e-9 and meta_cutoff == str(config.HOLDOUT_START.date()),
            corte_registrado=meta_cutoff, corte_esperado=str(config.HOLDOUT_START.date()),
            pontos_usados=len(a), pontos_refeitos=len(b), mesmas_coordenadas=bool(same_points),

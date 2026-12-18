@@ -2,7 +2,7 @@
 
     python scripts/robustez_estatistica.py
 
-Para o experimento com clima, no holdout e no teste:
+Para o experimento com dados meteorológicos, no holdout e no teste:
   * diferença de nRMSE entre pares de modelos com IC 95% por bootstrap em blocos de 7 dias de origem
     (mesmos blocos para os dois modelos, então o IC é da diferença pareada);
   * p-valores de Diebold-Mariano corrigidos por Holm para as comparações múltiplas;
@@ -16,7 +16,7 @@ from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))  # raiz do projeto
 import os
 
-os.environ.setdefault("EXPERIMENTO", "com_clima")
+os.environ.setdefault("EXPERIMENTO", "com_meteo")
 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
@@ -66,7 +66,7 @@ def paired_bootstrap(g, a, b, n_boot=1000, block=7, seed=0):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    out = config.RESULTS_DIR / "com_clima" / "outputs"
+    out = config.RESULTS_DIR / "com_meteo" / "outputs"
     pred = pd.read_parquet(out / "predictions.parquet")
     metrics = pd.read_csv(out / "metrics.csv")
 

@@ -97,12 +97,12 @@ Entre 9~h e 14~h, o domingo gera cerca de 15\% menos por unidade de radiação q
 
 \section{Interferência das variáveis meteorológicas}
 
-A Tabela~\ref{tab:clima} compara cada modelo com e sem as variáveis meteorológicas.
+A Tabela~\ref{tab:meteo} compara cada modelo com e sem as variáveis meteorológicas.
 
 \begin{table}[htb]
 \centering
 \caption{nRMSE no teste com e sem dados meteorológicos, redução do RMSE com dados meteorológicos e teste de Diebold--Mariano entre as duas versões de cada modelo.}
-\label{tab:clima}
+\label{tab:meteo}
 \begin{tabular}{lrrrr}
 \toprule
 Modelo & Com & Sem & Redução & $p$ (DM) \\
@@ -121,13 +121,13 @@ SARIMAX & 3,54\% & 3,68\% & 3,7\% & $<$0,001 \\
 
 No teste, as variáveis meteorológicas reduziram o RMSE de todos os modelos de forma significativa. Sem dados meteorológicos, o melhor modelo foi o XGBoost (3,29\%). Nesse experimento, em que os modelos recebem só o histórico e o calendário, o RMSE ficou até 19\% abaixo do sazonal ingênuo. O SARIMAX ganhou pouco com as variáveis meteorológicas, por dois motivos: ele usa as variáveis exógenas apenas de forma linear, e seu componente sazonal já repete o perfil dos dias anteriores. No \textit{holdout}, a redução de erro trazida pelas variáveis meteorológicas foi menor, de 2\% a 10\%.
 
-Sem dados meteorológicos, o erro cresce ao longo da semana: quanto maior a antecedência, mais antigo é o último dia observado, e menos ele diz sobre as condições meteorológicas do dia previsto. O calendário cobre as sazonalidades diária, semanal e anual, mas não as nuvens. Com dados meteorológicos, o erro quase não cresce, porque a nebulosidade do dia previsto chega pela reanálise. Por isso o ganho aumenta com a antecedência (Figura~\ref{fig:clima-h}): no XGBoost, de 4,5\% em D+1 para 12,5\% em D+7; na SVR, de 5,8\% para 13,7\%. Nas primeiras horas o ganho é quase nulo, porque a geração da origem já indica a condição do céu.
+Sem dados meteorológicos, o erro cresce ao longo da semana: quanto maior a antecedência, mais antigo é o último dia observado, e menos ele diz sobre as condições meteorológicas do dia previsto. O calendário cobre as sazonalidades diária, semanal e anual, mas não as nuvens. Com dados meteorológicos, o erro quase não cresce, porque a nebulosidade do dia previsto chega pela reanálise. Por isso o ganho aumenta com a antecedência (Figura~\ref{fig:meteo-h}): no XGBoost, de 4,5\% em D+1 para 12,5\% em D+7; na SVR, de 5,8\% para 13,7\%. Nas primeiras horas o ganho é quase nulo, porque a geração da origem já indica a condição do céu.
 
 \begin{figure}[htb]
 \centering
 \caption{Efeito das variáveis meteorológicas por antecedência no teste: nRMSE com dados meteorológicos (linha cheia) e sem dados meteorológicos (tracejada) e redução do RMSE com dados meteorológicos.}
-\includegraphics[width=\textwidth]{figuras/figC5_ganho_clima_por_antecedencia.png}
-\label{fig:clima-h}
+\includegraphics[width=\textwidth]{figuras/figC5_ganho_meteo_por_antecedencia.png}
+\label{fig:meteo-h}
 \fonte{Elaborado pelo autor.}
 \end{figure}
 

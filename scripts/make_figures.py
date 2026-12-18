@@ -1,7 +1,7 @@
 """Regenera as figuras de um experimento a partir dos resultados salvos, sem re-treinar os modelos.
 
-    python scripts/make_figures.py                         # com_clima
-    python scripts/make_figures.py --experimento sem_clima
+    python scripts/make_figures.py                         # com_meteo
+    python scripts/make_figures.py --experimento sem_meteo
 
 Lê results/<experimento>/outputs/ (dataset, previsões, métricas, tempos, divisão, outliers) gerado
 por run_study.py e reescreve results/<experimento>/figures/.
@@ -19,7 +19,7 @@ import pandas as pd
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--experimento", choices=["com_clima", "sem_clima"], default="com_clima")
+    ap.add_argument("--experimento", choices=["com_meteo", "sem_meteo"], default="com_meteo")
     os.environ["EXPERIMENTO"] = ap.parse_args().experimento
     # imports só aqui: pipeline.config lê EXPERIMENTO na importação
     from pipeline import config

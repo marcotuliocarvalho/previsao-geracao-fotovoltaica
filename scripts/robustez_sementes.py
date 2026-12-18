@@ -1,7 +1,7 @@
 """Robustez: variação dos modelos estocásticos com a semente aleatória.
 
-    python scripts/robustez_sementes.py                 # com_clima e sem_clima
-    python scripts/robustez_sementes.py --experimento com_clima --modelos gru xgboost
+    python scripts/robustez_sementes.py                 # com_meteo e sem_meteo
+    python scripts/robustez_sementes.py --experimento com_meteo --modelos gru xgboost
 
 GRU (inicialização e ordem dos lotes), XGBoost (subamostragem de linhas e colunas) e SVR (amostra
 de 20.000 pares do treino) dependem da semente. Para cada semente, o modelo é ajustado com os
@@ -11,7 +11,7 @@ run_study.py. Os modelos determinísticos não entram.
 
 Gera results/robustez/sementes_<experimento>.csv e, depois dos dois experimentos,
 results/robustez/sementes_resumo.csv (média, desvio e amplitude por modelo e conjunto, e o ganho
-do clima por semente).
+dos dados meteorológicos por semente).
 """
 import sys as _sys
 from pathlib import Path as _Path
@@ -71,14 +71,14 @@ def run_one(exp, models):
 def summarize():
     import pandas as pd
     out = HERE.parent / "results" / "robustez"
-    df = pd.concat([pd.read_csv(f) for f in sorted(out.glob("sementes_*_clima.csv"))])
+    df = pd.concat([pd.read_csv(f) for f in sorted(out.glob("sementes_*_meteo.csv"))])
     g = df.groupby(["experimento", "model", "set"])["nRMSE_%"]
     summ = g.agg(media="mean", desvio="std", minimo="min", maximo="max", n="size").reset_index()
     if df["experimento"].nunique() == 2:
         w = df.pivot_table(index=["model", "seed", "set"], columns="experimento", values="RMSE_MW").dropna()
-        w["ganho_clima_%"] = 100 * (1 - w["com_clima"] / w["sem_clima"])
-        gain = w.groupby(["model", "set"])["ganho_clima_%"].agg(["mean", "std", "min", "max"]).reset_index()
-        gain.to_csv(out / "ganho_clima_por_semente.csv", index=False, float_format="%.3f")
+        w["ganho_meteo_%"] = 100 * (1 - w["com_meteo"] / w["sem_meteo"])
+        gain = w.groupby(["model", "set"])["ganho_meteo_%"].agg(["mean", "std", "min", "max"]).reset_index()
+        gain.to_csv(out / "ganho_meteo_por_semente.csv", index=False, float_format="%.3f")
         print(gain.to_string(index=False))
     summ.to_csv(out / "sementes_resumo.csv", index=False, float_format="%.4f")
     print(summ.to_string(index=False))
@@ -86,11 +86,11 @@ def summarize():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--experimento", choices=["com_clima", "sem_clima", "ambos"], default="ambos")
+    ap.add_argument("--experimento", choices=["com_meteo", "sem_meteo", "ambos"], default="ambos")
     ap.add_argument("--modelos", nargs="+", default=list(SEEDS), choices=list(SEEDS))
     args = ap.parse_args()
     if args.experimento == "ambos":
-        for exp in ("com_clima", "sem_clima"):
+        for exp in ("com_meteo", "sem_meteo"):
             subprocess.run([sys.executable, __file__, "--experimento", exp, "--modelos", *args.modelos], check=True)
         summarize()
     else:

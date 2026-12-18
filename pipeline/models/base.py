@@ -8,7 +8,7 @@ Todos os modelos trabalham na escala normalizada (y_norm). Contrato:
 
 As amostras vêm ordenadas por origem e antecedência (168 linhas por origem). `weight` = 0 marca
 horas-alvo de treino removidas como outlier. `history` é a linha do tempo horária inteira com
-`y_hist` (y_norm: treino limpo + holdout/teste brutos), `weight` e o clima — usada só pelo SARIMAX,
+`y_hist` (y_norm: treino limpo + holdout/teste brutos), `weight` e os dados meteorológicos — usada só pelo SARIMAX,
 que filtra a própria série até cada origem.
 
 `val` serve para early stopping (XGBoost, GRU). Depois do ajuste, `refit_params()` devolve os

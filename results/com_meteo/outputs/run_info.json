@@ -11,7 +11,7 @@
     "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU"
   },
   "args": {
-    "experimento": "com_clima",
+    "experimento": "com_meteo",
     "skip_download": true,
     "refresh_latest": false,
     "models": null,
@@ -19,7 +19,7 @@
     "no_refit": false,
     "eval_stride": null
   },
-  "experiment": "com_clima",
+  "experiment": "com_meteo",
   "features": [
     "shortwave_radiation",
     "direct_radiation",

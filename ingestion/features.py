@@ -27,7 +27,7 @@ CALENDAR_FEATURE_COLS = (
 LAG_COLS = ["lag1", "lag2", "lag7", "lag_week_mean", "lag_week_std",
             "day_total_prev", "day_peak_prev", "week_total_mean"]
 
-# NOTA METODOLÓGICA: o treino usa o clima REALMENTE observado (Open-Meteo histórico) em vez de
+# NOTA METODOLÓGICA: o treino usa os dados meteorológicos REALMENTE observados (Open-Meteo histórico) em vez de
 # arquivar a previsão emitida h dias antes de cada hora (como fazia testes/prediction_week.ipynb
 # com weather_forecast_horizons_full.csv) — essa API não está disponível aqui. É a mesma
 # simplificação já usada em testes/pipeline.py pro conjunto por-planta. Só `forecast.py` (semana
@@ -91,7 +91,7 @@ class FeatureBuilder:
         return out
 
     def build(self, forecast_weather_path=None):
-        """Série nacional horária: produção + clima + calendário + proxy de capacidade. Sem
+        """Série nacional horária: produção + dados meteorológicos + calendário + proxy de capacidade. Sem
         limpeza de outlier nem split — depende do corte treino/holdout (`clean_outliers` abaixo,
         splits em `training.py`/`forecast.py`)."""
         y = self.load_production()

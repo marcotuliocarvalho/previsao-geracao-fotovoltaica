@@ -19,14 +19,14 @@ garante que a capacidade de qualquer hora dos 7 dias previstos já é conhecida 
 Em 01/05/2026 o ONS renomeou quase todas as usinas; `plant_keys` reconecta os nomes antigos e
 novos pelo `id_ons` ou, na falta dele, pelo nome normalizado.
 
-Clima: WEATHER_N_POINTS pontos (ingestion/weather_points.py). Cada variável é a média dos pontos
+Dados meteorológicos: WEATHER_N_POINTS pontos (ingestion/weather_points.py). Cada variável é a média dos pontos
 ponderada, dia a dia, pela participação do estado do ponto na capacidade estimada (mesma
 defasagem da capacidade, logo conhecida na origem) × peso do ponto dentro do estado.
 
 Amostras em janela móvel: uma linha por par (origem o, antecedência h = 1..168 h), alvo t = o + h.
 Features de cada linha:
-  * da hora-alvo t: clima medido (Open-Meteo/reanálise ERA5) adiantado WEATHER_LEAD_HOURS horas,
-    igual em treino, holdout e teste (no experimento sem_clima só `is_day`), e calendário
+  * da hora-alvo t: dados meteorológicos observados (Open-Meteo/reanálise ERA5) adiantado WEATHER_LEAD_HOURS horas,
+    igual em treino, holdout e teste (no experimento sem_meteo só `is_day`), e calendário
     (harmônicos de hora do dia, dia do ano e dia da semana);
   * lags da mesma hora do dia (LAG_TARGET_COLS): o valor mais recente conhecido na origem
     (t - 24·⌈h/24⌉ h), o do dia anterior a ele, o da semana anterior (t - 168 h) e média/desvio dos
@@ -82,7 +82,7 @@ def load_production():
 
 
 def point_weights(cap_plant, plant_state):
-    """Peso diário (dias × pontos) de cada ponto de clima: participação do estado na capacidade
+    """Peso diário (dias × pontos) de cada ponto meteorológico: participação do estado na capacidade
     estimada × peso do ponto no estado. Dias sem capacidade usam a participação do treino."""
     points = load_points(config.WEATHER_POINTS_PATH)
     by_state = cap_plant.T.groupby(plant_state.reindex(cap_plant.columns).values).sum(min_count=1).T
@@ -99,7 +99,7 @@ def point_weights(cap_plant, plant_state):
 
 
 def load_weather(cap_plant, plant_state):
-    """Clima horário (reanálise): média dos pontos ponderada por `point_weights` (renormalizada
+    """Dados meteorológicos horários (reanálise): média dos pontos ponderada por `point_weights` (renormalizada
     nos pontos com dado na hora)."""
     points = load_points(config.WEATHER_POINTS_PATH)
     frames = WeatherDataPipeline(points[["lat", "lon"]].values, base_dir=config.DATA_DIR).load()
@@ -192,7 +192,7 @@ def estimate_capacity(index):
 
 
 def build_base(y):
-    """Clima + calendário + capacidade + alvo normalizado, a partir da série `y`."""
+    """Dados meteorológicos + calendário + capacidade + alvo normalizado, a partir da série `y`."""
     df = y.to_frame()
     df = df.join(load_weather(*plant_capacity(df.index.min().normalize())), how="left")
     df[config.WEATHER_COLS] = df[config.WEATHER_COLS].ffill(limit=6)
@@ -214,7 +214,7 @@ def _stack_shifts(x, step, n):
 class SampleBuilder:
     """Monta as amostras (origem, antecedência) a partir da linha do tempo horária.
 
-    `timeline`: DataFrame horário contínuo com o clima, o calendário e TARGET_INFO_COLS.
+    `timeline`: DataFrame horário contínuo com os dados meteorológicos, o calendário e TARGET_INFO_COLS.
     `y_hist`: y_norm usado nos lags (treino com outliers substituídos pelo dia anterior; holdout/teste brutos).
     As estatísticas móveis são calculadas uma vez sobre a linha do tempo inteira e só olham para
     trás; cada amostra lê a posição da origem (ou t - 24·⌈h/24⌉), nunca depois dela.

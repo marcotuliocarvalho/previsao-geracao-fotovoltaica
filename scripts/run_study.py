@@ -1,15 +1,15 @@
-"""Executa o estudo V1 de previsão de geração fotovoltaica (clima medido em todos os conjuntos).
+"""Executa o estudo V1 de previsão de geração fotovoltaica (dados meteorológicos observados em todos os conjuntos).
 
-    python scripts/run_study.py --skip-download                          # com_clima + sem_clima + comparação
-    python scripts/run_study.py --skip-download --experimento com_clima  # só um experimento
+    python scripts/run_study.py --skip-download                          # com_meteo + sem_meteo + comparação
+    python scripts/run_study.py --skip-download --experimento com_meteo  # só um experimento
     python scripts/run_study.py                                          # coleta (incremental) antes
     python scripts/run_study.py --quick --skip-download                  # teste rápido (grades mínimas)
     python scripts/run_study.py --models xgboost gru --skip-download     # só alguns modelos
 
 Saídas:
-    results/com_clima/{outputs,figures}/   modelos com clima medido
-    results/sem_clima/{outputs,figures}/   mesmos modelos sem variáveis meteorológicas
-    results/comparacao_clima/              quanto o clima muda o erro (comparar_clima.py)
+    results/com_meteo/{outputs,figures}/   modelos com dados meteorológicos observados
+    results/sem_meteo/{outputs,figures}/   mesmos modelos sem variáveis meteorológicas
+    results/comparacao_meteo/              quanto os dados meteorológicos mudam o erro (comparar_meteo.py)
 """
 import sys as _sys
 from pathlib import Path as _Path
@@ -22,13 +22,13 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-EXPERIMENTS = ["com_clima", "sem_clima"]
+EXPERIMENTS = ["com_meteo", "sem_meteo"]
 
 
 def parse_args():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--experimento", choices=EXPERIMENTS + ["ambos"], default="ambos",
-                    help="ambos (padrão) roda com_clima, sem_clima e a comparação")
+                    help="ambos (padrão) roda com_meteo, sem_meteo e a comparação")
     ap.add_argument("--skip-download", action="store_true", help="não baixa dados; usa data/ local")
     ap.add_argument("--refresh-latest", action="store_true", help="rebaixa o mês mais recente do ONS")
     ap.add_argument("--models", nargs="+", default=None, help="subconjunto dos modelos (padrão: todos)")
@@ -54,7 +54,7 @@ def run_both(args):
         cmd = [sys.executable, str(HERE / "run_study.py"), "--experimento", exp, *download, *common]
         print(f"\n>>> {' '.join(cmd)}\n", flush=True)
         subprocess.run(cmd, check=True)
-    subprocess.run([sys.executable, str(HERE / "comparar_clima.py")], check=True)
+    subprocess.run([sys.executable, str(HERE / "comparar_meteo.py")], check=True)
 
 
 def run_one(args):

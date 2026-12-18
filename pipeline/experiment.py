@@ -13,7 +13,7 @@ Protocolo por modelo:
 Métricas de holdout dos modelos tunados são levemente otimistas (o holdout escolhe os
 hiperparâmetros); o teste é a avaliação limpa.
 
-V1: treino, holdout e teste usam o mesmo clima medido (reanálise ERA5). Não há previsão
+V1: treino, holdout e teste usam os mesmos dados meteorológicos observados (reanálise ERA5). Não há previsão
 meteorológica em nenhum conjunto.
 """
 import time
@@ -39,7 +39,7 @@ def build_dataset():
     with timer("engenharia de features"):
         y = load_raw_series()
         base = build_base(y)
-        # o teste termina no último dia com geração e clima medido completos
+        # o teste termina no último dia com geração e dados meteorológicos observados completos
         split = make_split(base.dropna(subset=["y"] + config.WEATHER_COLS).index)
 
         train_mask, _, _ = split.target_masks(base.index)
@@ -70,7 +70,7 @@ def build_dataset():
 
     leakage_checks(builder, split)
     logger.info(f"Experimento {config.EXPERIMENT}: {config.EXPERIMENTS[config.EXPERIMENT]} — "
-                "clima medido (reanálise ERA5) em todos os conjuntos")
+                "dados meteorológicos observados (reanálise ERA5) em todos os conjuntos")
     return timeline, builder, split, outliers
 
 

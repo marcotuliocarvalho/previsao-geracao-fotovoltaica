@@ -27,10 +27,10 @@ A Figura~\ref{fig:fluxograma} resume as etapas do estudo. A geração horária d
   soma das usinas, interpolação, negativos $\rightarrow$ 0\\
   $C_i = 0{,}95\times$ máx.\ 365 d (regras de desligamento e falha)\\
   defasagem de 8 dias; alvo $y^{\mathrm{norm}}_t = y_t / C(d)$};
-\node[box, below=of serie] (clima) {{\bfseries Variáveis meteorológicas nacionais}\\
+\node[box, below=of serie] (meteo) {{\bfseries Variáveis meteorológicas nacionais}\\
   média ponderada pela capacidade de cada estado\\
   alinhamento: geração em $t$ recebe dados meteorológicos rotulados $t+1$};
-\node[box, below=of clima] (janela) {{\bfseries Janela móvel de previsão}\\
+\node[box, below=of meteo] (janela) {{\bfseries Janela móvel de previsão}\\
   uma origem por hora; alvos $o+1, \dots, o+168$\\
   cada par (origem, antecedência) é uma amostra (D+1 a D+7)};
 \node[box, below=of janela] (atr) {{\bfseries Atributos (41)}\\
@@ -58,8 +58,8 @@ A Figura~\ref{fig:fluxograma} resume as etapas do estudo. A geração horária d
 \node[note, right=of sel] (exp) {Estudo executado duas vezes:\\ com dados meteorológicos (41 atributos)\\ sem dados meteorológicos (34 atributos)};
 
 \draw[arr] (ons.south) -- (ons.south |- serie.north);
-\draw[arr] ([xshift=1.4cm]met.south) |- (clima.east);
-\foreach \a/\b in {serie/clima, clima/janela, janela/atr, atr/div, div/out, out/mod, mod/sel, sel/aval, aval/rob}
+\draw[arr] ([xshift=1.4cm]met.south) |- (meteo.east);
+\foreach \a/\b in {serie/meteo, meteo/janela, janela/atr, atr/div, div/out, out/mod, mod/sel, sel/aval, aval/rob}
   \draw[arr] (\a) -- (\b);
 \draw[dashed] (vaz) -- (atr);
 \draw[arr, dashed] (exp) -- (sel);
@@ -118,7 +118,7 @@ Os atributos são as variáveis de entrada de cada amostra. Eles foram definidos
 \toprule
 Grupo & Qtd. & Atributos \\
 \midrule
-Clima da hora alvo & 8 & radiação global, direta e difusa; irradiância direta normal; brilho solar; evapotranspiração; temperatura; indicador de dia (Sol acima do horizonte) \\
+Variáveis meteorológicas da hora alvo & 8 & radiação global, direta e difusa; irradiância direta normal; brilho solar; evapotranspiração; temperatura; indicador de dia (Sol acima do horizonte) \\
 Calendário & 16 & seno e cosseno de três harmônicos da hora do dia e do dia do ano; seno e cosseno do dia da semana; indicadores de sábado e de domingo \\
 Mesma hora do dia & 6 & geração normalizada dessa hora no último dia conhecido, no penúltimo e uma semana antes do alvo; média e desvio-padrão dos últimos sete dias; média multiplicada pelo índice da origem \\
 Estado na origem & 10 & última geração; anomalia em relação à mesma hora dos sete dias anteriores (1~h e média de 3~h); índice da origem; total e pico das últimas 24~h; média diária da última semana e razão entre ela e o total das últimas 24~h; seno e cosseno da hora da origem \\

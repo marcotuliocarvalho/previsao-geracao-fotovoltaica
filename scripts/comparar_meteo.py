@@ -1,19 +1,19 @@
-"""Etapa 8 — o clima interfere na previsão? Compara os experimentos com_clima e sem_clima.
+"""Etapa 8 — os dados meteorológicos interferem na previsão? Compara os experimentos com_meteo e sem_meteo.
 
-    python scripts/comparar_clima.py
+    python scripts/comparar_meteo.py
 
 Os dois experimentos usam as mesmas origens (janela móvel hora a hora, previsão das 168 h
 seguintes), a mesma divisão, os mesmos outliers e as mesmas grades de hiperparâmetros. A única diferença são as variáveis meteorológicas medidas (reanálise ERA5) nas
-features. Então a diferença de erro entre eles mede o efeito do clima em cada modelo.
+features. Então a diferença de erro entre eles mede o efeito dos dados meteorológicos em cada modelo.
 
-Lê  results/com_clima/outputs/ e results/sem_clima/outputs/
-Gera results/comparacao_clima/:
-  metricas_com_vs_sem.csv      nRMSE/nMAE/R² dos dois experimentos, ganho do clima e teste DM
+Lê  results/com_meteo/outputs/ e results/sem_meteo/outputs/
+Gera results/comparacao_meteo/:
+  metricas_com_vs_sem.csv      nRMSE/nMAE/R² dos dois experimentos, ganho dos dados meteorológicos e teste DM
   erro_por_nebulosidade.csv    nMAE por tercil de nebulosidade do dia (teste)
   erro_por_mes.csv             nMAE por mês (teste)
-  ganho_por_antecedencia.csv   nRMSE com/sem clima e ganho por antecedência (h e dia), holdout e teste
+  ganho_por_antecedencia.csv   nRMSE com/sem dados meteorológicos e ganho por antecedência (h e dia), holdout e teste
   figC1..figC5 (PNG + PDF)     figuras da comparação
-  relatorio_clima.md           resumo em texto
+  relatorio_meteo.md           resumo em texto
 """
 import sys as _sys
 from pathlib import Path as _Path
@@ -29,8 +29,8 @@ from pipeline.metrics import compute_metrics, diebold_mariano
 from pipeline.plots import OBS_COLOR, color, plt
 from pipeline.utils import logger, setup_logging
 
-EXPS = ("com_clima", "sem_clima")
-LABEL = {"com_clima": "com dados meteorológicos", "sem_clima": "sem dados meteorológicos"}
+EXPS = ("com_meteo", "sem_meteo")
+LABEL = {"com_meteo": "com dados meteorológicos", "sem_meteo": "sem dados meteorológicos"}
 SET_LABEL = {"holdout": "holdout", "test": "teste"}
 MAIN = "test"  # análises detalhadas no teste (1 ano, nunca usado em escolhas)
 SKY_LABELS = ["nublado", "parcial", "claro"]
@@ -54,7 +54,7 @@ def save(fig, name):
 
 def sky_index(dataset):
     """Índice diário de céu claro (0–1): radiação global do dia / maior radiação diária numa janela
-    de 31 dias centrada no dia. Perto de 1 = dia limpo; baixo = dia nublado. Vem do clima medido,
+    de 31 dias centrada no dia. Perto de 1 = dia limpo; baixo = dia nublado. Vem dos dados meteorológicos observados,
     só para classificar os dias na análise (não entra em nenhum modelo)."""
     daily = dataset["shortwave_radiation"].resample("D").sum()
     clear = daily.rolling(31, center=True, min_periods=10).max()
@@ -83,7 +83,7 @@ def metrics_table(preds):
     t = pd.DataFrame(rows)
     t["conclusao_DM_5%"] = np.where(t["DM_p"].isna(), "idênticos",
                            np.where(t["DM_p"] >= 0.05, "sem diferença significativa",
-                           np.where(t["DM_stat"] < 0, "clima melhora", "clima piora")))
+                           np.where(t["DM_stat"] < 0, "dados meteorológicos melhoram", "dados meteorológicos pioram")))
     return t
 
 
@@ -102,14 +102,14 @@ def grouped(preds, keys_fn, name, set_name="holdout"):
 
 
 def gain_by_horizon(preds):
-    """nRMSE com/sem clima e ganho de RMSE por antecedência (h) e por dia de antecedência."""
+    """nRMSE com/sem dados meteorológicos e ganho de RMSE por antecedência (h) e por dia de antecedência."""
     out = []
     for s in ("holdout", "test"):
         for by in ("horizon_h", "lead_day"):
             t = grouped(preds, lambda p: group_keys(p, by), by, s)
             w = t.pivot_table(index=["model", by], columns="experimento", values="nRMSE_%").reset_index()
-            w["ganho_RMSE_%"] = 100 * (1 - w["com_clima"] / w["sem_clima"])
-            w = w.rename(columns={"com_clima": "nRMSE_com_%", "sem_clima": "nRMSE_sem_%", by: "valor"})
+            w["ganho_RMSE_%"] = 100 * (1 - w["com_meteo"] / w["sem_meteo"])
+            w = w.rename(columns={"com_meteo": "nRMSE_com_%", "sem_meteo": "nRMSE_sem_%", by: "valor"})
             w.insert(0, "chave", by)
             w.insert(0, "set", s)
             out.append(w)
@@ -141,7 +141,7 @@ def fig_gain_by_horizon(g):
     fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=4, frameon=False)
     fig.suptitle(f"Efeito dos dados meteorológicos por antecedência ({SET_LABEL[MAIN]}, todas as origens)")
     fig.tight_layout()
-    save(fig, "figC5_ganho_clima_por_antecedencia")
+    save(fig, "figC5_ganho_meteo_por_antecedencia")
 
 
 def fig_metric_bars(t):
@@ -163,7 +163,7 @@ def fig_metric_bars(t):
                Patch(color="#c3c2b7", label="sem dados meteorológicos")]
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=2, frameon=False)
     fig.suptitle("Erro com e sem dados meteorológicos (rótulo = redução do RMSE)", y=1.02)
-    save(fig, "figC1_nrmse_com_vs_sem_clima")
+    save(fig, "figC1_nrmse_com_vs_sem_meteo")
 
 
 def fig_by_group(t, col, order, xlabel, name, title):
@@ -175,10 +175,10 @@ def fig_by_group(t, col, order, xlabel, name, title):
     for m in models:
         g = t[t["model"] == m].pivot(index=col, columns="experimento", values="nMAE_%").reindex(order)
         if m in refs:  # referências não usam dados meteorológicos: uma curva só, pontilhada
-            ax.plot(x, g["com_clima"], ":", marker="s", ms=3, lw=1.4, color=color(m), label=f"{m} (referência)")
+            ax.plot(x, g["com_meteo"], ":", marker="s", ms=3, lw=1.4, color=color(m), label=f"{m} (referência)")
             continue
-        ax.plot(x, g["com_clima"], "-o", ms=3, color=color(m), label=m)
-        ax.plot(x, g["sem_clima"], "--", marker="x", ms=4, lw=1, color=color(m), alpha=0.8)
+        ax.plot(x, g["com_meteo"], "-o", ms=3, color=color(m), label=m)
+        ax.plot(x, g["sem_meteo"], "--", marker="x", ms=4, lw=1, color=color(m), alpha=0.8)
     ax.set_xticks(x, [str(o) for o in order], rotation=0 if len(order) < 6 else 45)
     ax.set_xlabel(xlabel)
     ax.set_ylabel("nMAE (%)")
@@ -193,10 +193,10 @@ def fig_by_group(t, col, order, xlabel, name, title):
 
 def fig_cloudy_week(preds, sky, best):
     """Semana do teste com mais dias nublados: previsão semanal emitida na véspera (23 h),
-    observado × melhor modelo com e sem clima."""
+    observado × melhor modelo com e sem dados meteorológicos."""
     p = {e: preds[e][preds[e]["set"] == MAIN] for e in EXPS}
-    origins = p["com_clima"].loc[p["com_clima"]["origin"].dt.hour == 23, "origin"].drop_duplicates()
-    days = sky.reindex(p["com_clima"]["target"].dt.normalize().unique())
+    origins = p["com_meteo"].loc[p["com_meteo"]["origin"].dt.hour == 23, "origin"].drop_duplicates()
+    days = sky.reindex(p["com_meteo"]["target"].dt.normalize().unique())
     week_mean = days.rolling(7).mean().shift(-6)  # média dos 7 dias que começam no dia
     starts = (origins + pd.Timedelta(hours=1)).dt.normalize()
     start = week_mean.reindex(starts).idxmin()
@@ -230,32 +230,32 @@ def write_report(t, sky_t, month_t, best, gain):
     for m in sky_p.index:
         row = {"model": m}
         for c in SKY_LABELS:
-            row[f"{c} com"] = sky_p.loc[m, (c, "com_clima")]
-            row[f"{c} sem"] = sky_p.loc[m, (c, "sem_clima")]
+            row[f"{c} com"] = sky_p.loc[m, (c, "com_meteo")]
+            row[f"{c} sem"] = sky_p.loc[m, (c, "sem_meteo")]
         sky_rows.append(row)
     learned = hold[hold["conclusao_DM_5%"] != "idênticos"]
-    better = learned[learned["conclusao_DM_5%"] == "clima melhora"]["model"].tolist()
+    better = learned[learned["conclusao_DM_5%"] == "dados meteorológicos melhoram"]["model"].tolist()
     lt = test[test["conclusao_DM_5%"] != "idênticos"]
-    better_t = lt[lt["conclusao_DM_5%"] == "clima melhora"]["model"].tolist()
+    better_t = lt[lt["conclusao_DM_5%"] == "dados meteorológicos melhoram"]["model"].tolist()
     b = test.set_index("model").loc[best]
     lead = gain[(gain["set"] == MAIN) & (gain["chave"] == "lead_day")]
     lead_t = lead.pivot(index="model", columns="valor", values="ganho_RMSE_%")
     lead_t.columns = [f"D+{c}" for c in lead_t.columns]
     lead_t = lead_t.reindex(test["model"]).reset_index()
-    text = f"""# O clima interfere na previsão? (V1 — clima medido)
+    text = f"""# Os dados meteorológicos interferem na previsão? (dados observados)
 
 Os dois experimentos são iguais em tudo (dados, divisão, outliers, grades, sementes), menos nas
-features: `com_clima` usa as variáveis meteorológicas medidas (reanálise ERA5); `sem_clima` usa só
-calendário, lags da geração e `is_day`. O SARIMAX sem clima vira SARIMA. O Seasonal Naive não usa
+features: `com_meteo` usa as variáveis meteorológicas medidas (reanálise ERA5); `sem_meteo` usa só
+calendário, lags da geração e `is_day`. O SARIMAX sem dados meteorológicos vira SARIMA. O Seasonal Naive não usa
 features e serve de controle: o erro dele tem de ser idêntico nos dois experimentos.
 
-Como o clima é o medido (não uma previsão do tempo), o ganho abaixo é o **máximo** que o clima pode
+Como os dados meteorológicos são os observados (não uma previsão do tempo), o ganho abaixo é o **máximo** que os dados meteorológicos podem
 trazer. Em operação, com previsão meteorológica, o ganho real é menor.
 
 ## Resumo
-- Melhor modelo com clima (escolhido no holdout): **{best}** — no teste, nRMSE {b['nRMSE_com_%']:.2f}% com clima contra
-  {b['nRMSE_sem_%']:.2f}% sem clima (RMSE {b['ganho_RMSE_%']:.1f}% menor).
-- O clima melhora significativamente (Diebold-Mariano, 5%) no teste em: {', '.join(better_t) if better_t else 'nenhum modelo'};
+- Melhor modelo com dados meteorológicos (escolhido no holdout): **{best}** — no teste, nRMSE {b['nRMSE_com_%']:.2f}% com dados meteorológicos contra
+  {b['nRMSE_sem_%']:.2f}% sem dados meteorológicos (RMSE {b['ganho_RMSE_%']:.1f}% menor).
+- Os dados meteorológicos melhoram significativamente (Diebold-Mariano, 5%) no teste em: {', '.join(better_t) if better_t else 'nenhum modelo'};
   no holdout em: {', '.join(better) if better else 'nenhum modelo'}.
 
 Previsão em janela móvel: uma origem a cada hora, prevendo as 168 h seguintes. O teste de
@@ -267,29 +267,29 @@ Diebold-Mariano usa a perda média por dia de origem (Newey-West com {config.DM_
 ## Holdout (1 ano; usado para escolher hiperparâmetros)
 {md_table(hold[cols])}
 
-`ganho_RMSE_%` = 1 − RMSE com clima / RMSE sem clima. DM < 0 = com clima tem erro menor.
+`ganho_RMSE_%` = 1 − RMSE com dados meteorológicos / RMSE sem dados meteorológicos. DM < 0 = com dados meteorológicos tem erro menor.
 
 ## nMAE (%) por tipo de dia — teste
 Dias divididos em tercis do índice de céu claro (radiação do dia / maior radiação diária em ±15 dias).
 {md_table(pd.DataFrame(sky_rows))}
 
-## Ganho do clima (%) por dia de antecedência — teste
-Redução do RMSE com clima em cada dia de antecedência (⌈h/24⌉). Sem clima, o erro cresce com a
-antecedência porque os lags envelhecem; com o clima medido, a hora-alvo é "conhecida" e o erro
+## Ganho dos dados meteorológicos (%) por dia de antecedência — teste
+Redução do RMSE com dados meteorológicos em cada dia de antecedência (⌈h/24⌉). Sem dados meteorológicos, o erro cresce com a
+antecedência porque os lags envelhecem; com os dados meteorológicos observados, a hora-alvo é "conhecida" e o erro
 quase não cresce — por isso o ganho aumenta com a antecedência. Curva por hora: `figC5`.
 {md_table(lead_t)}
 
 Erro por mês: `erro_por_mes.csv` e `figC3_erro_por_mes.png`. Ganho por antecedência: `ganho_por_antecedencia.csv`.
 """
-    (OUT / "relatorio_clima.md").write_text(text, encoding="utf-8")
-    logger.info(f"Relatório: {OUT / 'relatorio_clima.md'}")
+    (OUT / "relatorio_meteo.md").write_text(text, encoding="utf-8")
+    logger.info(f"Relatório: {OUT / 'relatorio_meteo.md'}")
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    setup_logging(OUT / "comparar_clima.log")
+    setup_logging(OUT / "comparar_meteo.log")
     preds = {e: load(e) for e in EXPS}
-    a, b = preds["com_clima"], preds["sem_clima"]
+    a, b = preds["com_meteo"], preds["sem_meteo"]
     same = (len(a) == len(b) and (a["origin"].values == b["origin"].values).all()
             and (a["horizon_h"].values == b["horizon_h"].values).all() and np.allclose(a["y"], b["y"]))
     if not same:
@@ -301,7 +301,7 @@ def main():
     if len(naive) and not np.allclose(naive["nRMSE_com_%"], naive["nRMSE_sem_%"]):
         logger.warning("Seasonal Naive difere entre os experimentos — confira os dados")
 
-    dataset = pd.read_parquet(config.RESULTS_DIR / "com_clima" / "outputs" / "dataset_features.parquet",
+    dataset = pd.read_parquet(config.RESULTS_DIR / "com_meteo" / "outputs" / "dataset_features.parquet",
                               columns=["shortwave_radiation"])
     sky = sky_index(dataset)
     main_days = a.loc[a["set"] == MAIN, "target"].dt.normalize()

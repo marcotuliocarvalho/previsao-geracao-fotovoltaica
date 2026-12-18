@@ -5,7 +5,7 @@ Dois critérios combinados, ambos ajustados/aplicados apenas às horas de treino
      em horário noturno (NIGHT_HOURS — noite o ano todo no Brasil; a radiação adiantada 2 h não
      serve para isso porque zera às 6–7 h, quando já há geração);
   2. IsolationForest sobre (y_norm, radiação, hora do dia, dia do ano) — pega horas em que a
-     geração é incoerente com o clima e a sazonalidade (ex.: cortes de geração/curtailment,
+     geração é incoerente com os dados meteorológicos e a sazonalidade (ex.: cortes de geração/curtailment,
      falhas de medição).
 
 As horas marcadas são removidas das amostras de treino. Para manter a grade horária contínua

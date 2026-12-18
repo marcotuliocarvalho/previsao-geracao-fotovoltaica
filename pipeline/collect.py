@@ -3,9 +3,9 @@
 Reaproveita os pipelines de `ingestion/`:
   * `ingestion/data.py`    -> ONS "Geração por usina" (Parquet), filtrado para fotovoltaica,
                               salvo em data/raw/ e data/solar/ons_solar.parquet;
-  * `ingestion/weather_points.py` -> escolhe os pontos de clima (data/weather/points.json);
+  * `ingestion/weather_points.py` -> escolhe os pontos meteorológicos (data/weather/points.json);
   * `ingestion/weather.py` -> Open-Meteo (reanálise ERA5 + cauda recente) de cada ponto, salvo em
-                              data/weather/points/. É o clima medido usado em todos os conjuntos.
+                              data/weather/points/. É os dados meteorológicos observados usado em todos os conjuntos.
 """
 import json
 import sys
@@ -22,7 +22,7 @@ from weather_points import load_points, save_points, select_points  # noqa: E402
 
 
 def collect(refresh_latest=False, skip_download=False):
-    """Baixa (ou reaproveita) geração solar e clima.
+    """Baixa (ou reaproveita) geração solar e dados meteorológicos.
 
     refresh_latest: rebaixa o arquivo mensal mais recente do ONS (que costuma estar parcial
                     quando foi baixado no meio do mês).
@@ -52,12 +52,12 @@ def collect(refresh_latest=False, skip_download=False):
     complete = WeatherDataPipeline(points[["lat", "lon"]].values, base_dir=config.DATA_DIR).run(
         start_date=start, priority_start=study_start())
     if not complete:
-        logger.warning("Clima incompleto (limite diário do Open-Meteo) — o estudo segue com o que há em cache")
+        logger.warning("Dados meteorológicos incompletos (limite diário do Open-Meteo) — o estudo segue com o que há em cache")
     return summarize()
 
 
 def study_start():
-    """Primeiro dia de clima que o estudo usa (início do treino menos o aquecimento)."""
+    """Primeiro dia de dados meteorológicos que o estudo usa (início do treino menos o aquecimento)."""
     from .features import WARMUP_DAYS
     return (config.TRAIN_START - pd.Timedelta(days=WARMUP_DAYS + 1)).strftime("%Y-%m-%d")
 
@@ -72,7 +72,7 @@ def points_cutoff_ok():
 
 
 def weather_points(timestamps):
-    """Pontos de clima. A escolha usa só dados anteriores ao início do holdout; se o corte mudou,
+    """Pontos meteorológicos. A escolha usa só dados anteriores ao início do holdout; se o corte mudou,
     os pontos são escolhidos de novo (o points.json antigo vira points_corte_<data>.json)."""
     if points_cutoff_ok():
         return load_points(config.WEATHER_POINTS_PATH)
@@ -85,7 +85,7 @@ def weather_points(timestamps):
                            config.WEATHER_N_POINTS, seed=config.SEED)
     save_points(points, config.WEATHER_POINTS_PATH)
     meta.write_text(json.dumps({"cutoff": str(cutoff.date())}))
-    logger.info(f"{len(points)} pontos de clima em {points['uf'].nunique()} estados -> {config.WEATHER_POINTS_PATH}")
+    logger.info(f"{len(points)} pontos meteorológicos em {points['uf'].nunique()} estados -> {config.WEATHER_POINTS_PATH}")
     return points
 
 

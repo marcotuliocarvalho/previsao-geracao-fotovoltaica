@@ -3,13 +3,13 @@
 Todas as decisões metodológicas ficam aqui para que o experimento seja reproduzível e
 auditável sem precisar ler o código de cada etapa.
 
-Versão V1: o clima vem SEMPRE da reanálise ERA5 (clima medido/observado) em treino, holdout e
+Versão V1: os dados meteorológicos vem SEMPRE da reanálise ERA5 (dados meteorológicos observados) em treino, holdout e
 teste. A comparação entre modelos usa só valores reais, sem previsão meteorológica.
 
-Dois experimentos respondem à pergunta "o clima interfere na previsão?":
-  * com_clima — modelos recebem clima medido + calendário + lags;
-  * sem_clima — mesmos modelos, mesmas horas e mesmos outliers, sem as variáveis meteorológicas
-                (fica só `is_day`, que é geometria solar, não clima).
+Dois experimentos respondem à pergunta "os dados meteorológicos interferem na previsão?":
+  * com_meteo — modelos recebem dados meteorológicos observados + calendário + lags;
+  * sem_meteo — mesmos modelos, mesmas horas e mesmos outliers, sem as variáveis meteorológicas
+                (fica só `is_day`, que é geometria solar, não variável meteorológica).
 O experimento é escolhido pela variável de ambiente EXPERIMENTO (run_study.py a define).
 """
 import os
@@ -27,18 +27,18 @@ SIGA_PATH = DATA_DIR / "aneel" / "siga.csv"
 
 # ------------------------------------------------------------------------------- experimento
 EXPERIMENTS = {
-    "com_clima": "clima medido (reanálise ERA5) + calendário + lags",
-    "sem_clima": "só calendário + lags (+ is_day, geometria solar)",
+    "com_meteo": "dados meteorológicos observados (reanálise ERA5) + calendário + lags",
+    "sem_meteo": "só calendário + lags (+ is_day, geometria solar)",
 }
-EXPERIMENT = os.environ.get("EXPERIMENTO", "com_clima")
+EXPERIMENT = os.environ.get("EXPERIMENTO", "com_meteo")
 if EXPERIMENT not in EXPERIMENTS:
     raise ValueError(f"EXPERIMENTO inválido: {EXPERIMENT!r} (use {list(EXPERIMENTS)})")
-USE_WEATHER = EXPERIMENT == "com_clima"
+USE_WEATHER = EXPERIMENT == "com_meteo"
 
 RESULTS_DIR = ROOT / "results"
 OUTPUT_DIR = RESULTS_DIR / EXPERIMENT / "outputs"
 FIGURE_DIR = RESULTS_DIR / EXPERIMENT / "figures"
-COMPARISON_DIR = RESULTS_DIR / "comparacao_clima"
+COMPARISON_DIR = RESULTS_DIR / "comparacao_meteo"
 
 SEED = 42
 
@@ -50,7 +50,7 @@ SEED = 42
 #   holdout: alvos em 01/07/2024 .. 30/06/2025 23:00  (1 ano; escolha de hiperparâmetros)
 #   teste  : alvos em 01/07/2025 .. 30/06/2026 23:00  (1 ano; nunca usado em escolhas)
 # Assim nenhuma hora-alvo aparece em dois conjuntos. TEST_END fixa o último dia (inclusive);
-# None = último dia com geração e clima completos. Os dados posteriores a TEST_END não são usados.
+# None = último dia com geração e dados meteorológicos completos. Os dados posteriores a TEST_END não são usados.
 TRAIN_START = pd.Timestamp("2023-06-30")
 HOLDOUT_START = pd.Timestamp("2024-07-01")
 TEST_START = pd.Timestamp("2025-07-01")
@@ -84,23 +84,23 @@ CAPACITY_RECENT_DAYS = 30
 CAPACITY_DEGRADED_RATIO = 0.5
 CAPACITY_INACTIVE_DAYS = 3
 
-# Clima de WEATHER_N_POINTS pontos (Open-Meteo/ERA5) distribuídos pelos estados conforme a
+# Dados meteorológicos de WEATHER_N_POINTS pontos (Open-Meteo/ERA5) distribuídos pelos estados conforme a
 # capacidade fotovoltaica e posicionados sobre as usinas do SIGA/ANEEL (ingestion/weather_points.py).
 # Cada variável é a média dos pontos ponderada pela capacidade estimada (defasada) de cada estado.
 WEATHER_N_POINTS = 50
 
 # O Open-Meteo rotula em h a média de h-1 -> h; o ONS rotula em t a hora t -> t+1. Para alinhar
-# os dois intervalos, a hora t recebe o clima rotulado t+1 (deslocamento de -1 h). Escolhido no
+# os dois intervalos, a hora t recebe os dados meteorológicos rotulados t+1 (deslocamento de -1 h). Escolhido no
 # treino: correlação diurna y_norm × radiação = 0,98 com -1 h, 0,88 com 0 h e 0,30 com os +2 h
-# herdados de ingestion/features.py (que desalinhavam o clima em 3 h).
+# herdados de ingestion/features.py (que desalinhavam os dados meteorológicos em 3 h).
 WEATHER_LEAD_HOURS = -1
 WEATHER_COLS = ["shortwave_radiation", "direct_radiation", "diffuse_radiation",
                 "direct_normal_irradiance", "sunshine_duration",
                 "et0_fao_evapotranspiration", "temperature", "is_day"]
 
-# Colunas de clima que entram nos modelos. `is_day` (sol acima do horizonte) é geometria solar, não
-# clima, por isso fica também no experimento sem_clima. As demais colunas de WEATHER_COLS continuam
-# no dataset (detecção de outliers e figuras), mas não entram nos modelos sem clima.
+# Colunas meteorológicas que entram nos modelos. `is_day` (sol acima do horizonte) é geometria solar, não
+# variável meteorológica, por isso fica também no experimento sem_meteo. As demais colunas de WEATHER_COLS continuam
+# no dataset (detecção de outliers e figuras), mas não entram nos modelos sem dados meteorológicos.
 METEO_COLS = [c for c in WEATHER_COLS if c != "is_day"]
 MODEL_WEATHER_COLS = WEATHER_COLS if USE_WEATHER else ["is_day"]
 
@@ -153,7 +153,7 @@ SARIMAX_ORDER = (2, 0, 1)
 SARIMAX_SEASONAL_ORDER = (1, 0, 1, 24)
 # shortwave = direct + diffuse (identidade do Open-Meteo): usar as três deixa os coeficientes não
 # identificáveis e o otimizador pode divergir (coeficientes ~1e12 no re-treino), por isso só duas
-SARIMAX_EXOG = ["direct_radiation", "diffuse_radiation", "temperature"] if USE_WEATHER else []  # sem clima = SARIMA
+SARIMAX_EXOG = ["direct_radiation", "diffuse_radiation", "temperature"] if USE_WEATHER else []  # sem dados meteorológicos = SARIMA
 SARIMAX_FIT_DAYS = 60
 SARIMAX_FILTER_DAYS = 28
 

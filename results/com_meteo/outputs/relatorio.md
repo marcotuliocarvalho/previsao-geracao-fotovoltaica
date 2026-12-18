@@ -1,8 +1,8 @@
-# Previsão de geração fotovoltaica — relatório do estudo (V1, experimento `com_clima`)
+# Previsão de geração fotovoltaica — relatório do estudo (V1, experimento `com_meteo`)
 
 ## Configuração
-- Experimento: **com_clima** — clima medido (reanálise ERA5) + calendário + lags. Compare com o outro experimento em `results/comparacao_clima/`.
-- Dados: geração horária de usinas fotovoltaicas do ONS (soma nacional), clima Open-Meteo (ERA5) em 50 pontos de 26 estados, média ponderada pela capacidade estimada de cada estado.
+- Experimento: **com_meteo** — dados meteorológicos observados (reanálise ERA5) + calendário + lags. Compare com o outro experimento em `results/comparacao_meteo/`.
+- Dados: geração horária de usinas fotovoltaicas do ONS (soma nacional), dados meteorológicos do Open-Meteo (ERA5) em 50 pontos de 26 estados, média ponderada pela capacidade estimada de cada estado.
 - Normalização: capacidade estimada = soma por usina de 95% do máximo dos últimos 365 dias; usina sem geração há 3 dias sai da soma e usina com máximo de 30 dias abaixo de 50% do histórico entra com o máximo recente (janelas encerradas 8 dias antes do dia alvo).
 - **Tarefa: janela móvel hora a hora.** A cada hora (origem) prevê-se a semana seguinte, hora a hora
   (antecedência h = 1..168 h). Cada conjunto contém as origens cuja janela-alvo inteira está no período dele.
@@ -144,7 +144,7 @@ Holdout — melhor modelo no holdout: XGBoost
 - Antecedência (teste): nRMSE sobe de 4.05% (D+1) para 4.06% (D+7)
 - Tempo de ajuste: 0.0 s (+ 0.0 s re-treino), GPU: não
 - Pontos fortes: referência sem parâmetros; capta o perfil diário e o tamanho do parque
-- Limitações: ignora o clima e a informação mais recente: o erro não cai quando a origem se aproxima
+- Limitações: ignora os dados meteorológicos e a informação mais recente: o erro não cai quando a origem se aproxima
 
 ### Persistência
 - Hiperparâmetros escolhidos: `{}`; re-treino: `{}`
@@ -152,7 +152,7 @@ Holdout — melhor modelo no holdout: XGBoost
 - Antecedência (teste): nRMSE sobe de 3.84% (D+1) para 4.06% (D+7)
 - Tempo de ajuste: 0.0 s (+ 0.0 s re-treino), GPU: não
 - Pontos fortes: referência sem parâmetros que usa o dia mais recente conhecido: forte nas primeiras 24 h
-- Limitações: ignora o clima; o erro sobe a cada dia de antecedência até igualar o Seasonal Naive em 168 h
+- Limitações: ignora os dados meteorológicos; o erro sobe a cada dia de antecedência até igualar o Seasonal Naive em 168 h
 
 ### Regressão Linear
 - Hiperparâmetros escolhidos: `{}`; re-treino: `{}`
@@ -184,7 +184,7 @@ Holdout — melhor modelo no holdout: XGBoost
 - Antecedência (teste): nRMSE sobe de 2.84% (D+1) para 2.94% (D+7)
 - Tempo de ajuste: 1.2 s (+ 1.2 s re-treino), GPU: sim
 - Pontos fortes: captura não linearidades e interações (radiação × hora × estação) com pouco pré-processamento; rápido em GPU; importâncias interpretáveis
-- Limitações: não extrapola além da faixa vista no treino; previsões em degraus; depende de boas features de lag/clima
+- Limitações: não extrapola além da faixa vista no treino; previsões em degraus; depende de boas features de lag/meteorológicas
 
 ### SARIMAX
 - Hiperparâmetros escolhidos: `{}`; re-treino: `{}`
@@ -199,20 +199,20 @@ Holdout — melhor modelo no holdout: XGBoost
 - Holdout: RMSE 1,757 MW, nRMSE 4.37% [3.91; 4.88], viés +606 MW; teste: RMSE 1,392 MW, nRMSE 2.88% [2.62; 3.13]
 - Antecedência (teste): nRMSE sobe de 2.72% (D+1) para 3.01% (D+7)
 - Tempo de ajuste: 6.3 s (+ 4.6 s re-treino), GPU: sim
-- Pontos fortes: aprende de forma conjunta a semana prevista (sequência de 168 h) e relações não lineares entre clima, antecedência e geração
+- Pontos fortes: aprende de forma conjunta a semana prevista (sequência de 168 h) e relações não lineares entre variáveis meteorológicas, antecedência e geração
 - Limitações: maior custo de treino, sensível a hiperparâmetros e à semente; erro maior nas pontas da sequência (h = 1 e h = 168, efeito de borda da GRU bidirecional); pouco interpretável
 
 
 ## Notas metodológicas e limitações do estudo
-- **Clima medido:** treino, holdout e teste usam o clima observado (reanálise ERA5), não a previsão meteorológica.
+- **Dados meteorológicos observados:** treino, holdout e teste usam os dados meteorológicos observados (reanálise ERA5), não a previsão meteorológica.
   É um cenário de "previsão do tempo perfeita": os erros são um limite inferior do que se teria em operação, e a
-  comparação entre modelos e entre com_clima/sem_clima não é contaminada pelo erro da previsão do tempo. Por isso o
-  erro dos modelos com clima quase não cresce com a antecedência; o dos modelos sem clima, sim.
+  comparação entre modelos e entre com_meteo/sem_meteo não é contaminada pelo erro da previsão do tempo. Por isso o
+  erro dos modelos com dados meteorológicos quase não cresce com a antecedência; o dos modelos sem dados meteorológicos, sim.
 - **Janela móvel:** origens horárias vizinhas compartilham quase todas as horas-alvo, então as previsões não são
   independentes. Os ICs (bootstrap em blocos) e o teste de Diebold-Mariano (perda por dia de origem, Newey-West)
   levam isso em conta. O treino usa origens com passo de 5 h (primo com 24: todas as horas de origem aparecem).
 - **Latência de dados:** a origem é a última hora com geração observada; em operação, o dado do ONS chega com atraso.
-- **Clima agregado:** 50 pontos posicionados sobre as usinas do SIGA/ANEEL (k-means ponderado pela
+- **Dados meteorológicos agregados:** 50 pontos posicionados sobre as usinas do SIGA/ANEEL (k-means ponderado pela
   potência dentro de cada estado) e combinados numa média nacional ponderada pela capacidade estimada (defasada) de cada
   estado. A geração distribuída (MMGD) é localizada só pelo estado.
 - **Capacidade estimada:** soma das capacidades por usina, com janela encerrada 8 dias antes do dia alvo

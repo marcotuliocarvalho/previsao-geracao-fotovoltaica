@@ -20,16 +20,13 @@ Como os dados meteorológicos são os observados, os erros representam uma "prev
 inferior do erro em operação. Em troca, a comparação entre modelos não sofre com o erro da previsão
 do tempo.
 
-Os nomes de pastas, arquivos e experimentos (`com_clima`, `sem_clima`, `comparar_clima.py`,
-`comparacao_clima/`) são identificadores do código e foram mantidos.
-
 ## Começo rápido
 
 ```bash
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -r requirements.txt   # torch com CUDA (GPU)
 
-.venv/bin/python scripts/run_study.py --skip-download   # com_clima + sem_clima + comparação (~1–1,5 h; o SVR é o mais lento)
+.venv/bin/python scripts/run_study.py --skip-download   # com_meteo + sem_meteo + comparação (~1–1,5 h; o SVR é o mais lento)
 ```
 
 Os dados já estão em `data/`, então `--skip-download` dispensa internet.
@@ -38,15 +35,15 @@ Outras formas de rodar:
 
 ```bash
 .venv/bin/python scripts/run_study.py                                  # atualiza os dados antes (ONS + Open-Meteo)
-.venv/bin/python scripts/run_study.py --skip-download --experimento com_clima   # só um experimento
+.venv/bin/python scripts/run_study.py --skip-download --experimento com_meteo   # só um experimento
 .venv/bin/python scripts/run_study.py --skip-download --quick          # teste rápido do pipeline (~4 min por experimento)
 .venv/bin/python scripts/run_study.py --skip-download --eval-stride 6  # avalia holdout/teste com origens a cada 6 h
 .venv/bin/python scripts/run_study.py --skip-download --models xgboost gru
-.venv/bin/python scripts/comparar_clima.py                             # refaz só a comparação
-.venv/bin/python scripts/make_figures.py --experimento sem_clima       # refaz figuras sem re-treinar
+.venv/bin/python scripts/comparar_meteo.py                             # refaz só a comparação
+.venv/bin/python scripts/make_figures.py --experimento sem_meteo       # refaz figuras sem re-treinar
 .venv/bin/python scripts/robustez_sementes.py                          # GRU, XGBoost e SVR com várias sementes
 .venv/bin/python scripts/robustez_estatistica.py                       # pares de modelos, Holm e ordem mensal
-.venv/bin/python scripts/auditoria_vazamento.py                         # auditoria de vazamento (--experimento sem_clima)
+.venv/bin/python scripts/auditoria_vazamento.py                         # auditoria de vazamento (--experimento sem_meteo)
 ```
 
 ## Estrutura
@@ -62,16 +59,16 @@ Outras formas de rodar:
 │   └── models/            um arquivo por modelo, todos com a mesma interface
 ├── scripts/               pontos de entrada
 │   ├── run_study.py           roda as etapas 1–8
-│   ├── comparar_clima.py      etapa 8: com × sem dados meteorológicos
+│   ├── comparar_meteo.py      etapa 8: com × sem dados meteorológicos
 │   ├── make_figures.py        refaz as figuras a partir dos resultados salvos
 │   ├── robustez_sementes.py   retreino com várias sementes
 │   ├── robustez_estatistica.py testes entre pares de modelos
 │   └── auditoria_vazamento.py auditoria de vazamento de dados
 ├── data/                  dados baixados (não versionados; recriados por run_study.py)
 └── results/               gerado pelo run_study.py
-    ├── com_clima/         outputs/ (métricas, relatorio.md) e figures/
-    ├── sem_clima/         idem, sem as variáveis meteorológicas
-    ├── comparacao_clima/  relatório, tabelas e figuras figC1–figC5
+    ├── com_meteo/         outputs/ (métricas, relatorio.md) e figures/
+    ├── sem_meteo/         idem, sem as variáveis meteorológicas
+    ├── comparacao_meteo/  relatório, tabelas e figuras figC1–figC5
     └── robustez/          sementes, testes e auditoria
 ```
 
@@ -87,7 +84,7 @@ Outras formas de rodar:
 | 5 | `pipeline/experiment.py` + `pipeline/models/` | Escolhe hiperparâmetros numa amostra do holdout, avalia em todas as origens do holdout, re-treina em treino+holdout e prevê todas as origens do teste |
 | 6 | `pipeline/metrics.py` | Calcula MAE, RMSE, nRMSE, R², IC 95% por bootstrap em blocos e o teste de Diebold-Mariano |
 | 7 | `pipeline/analysis.py`, `plots.py`, `report.py` | Erro por antecedência (h e dia), hora do alvo, hora da origem, mês; skill; estabilidade; energia diária; figuras e relatório |
-| 8 | `scripts/comparar_clima.py` | Compara os experimentos com e sem dados meteorológicos |
+| 8 | `scripts/comparar_meteo.py` | Compara os experimentos com e sem dados meteorológicos |
 
 ## Janela móvel e divisão dos dados
 
@@ -137,7 +134,7 @@ statsmodels origem a origem); o SVR é ajustado numa amostra de 20 mil pares por
 
 ## Os dois experimentos
 
-| | `com_clima` | `sem_clima` |
+| | `com_meteo` | `sem_meteo` |
 |---|---|---|
 | Variáveis meteorológicas observadas (radiação global, direta, difusa, DNI, horas de sol, ET0, temperatura) | sim | não |
 | `is_day` (sol acima do horizonte) | sim | sim — é geometria solar, não variável meteorológica |
@@ -149,9 +146,9 @@ statsmodels origem a origem); o SVR é ajustado numa amostra de 20 mil pares por
 Todo o resto é igual nos dois: mesmas horas, mesma divisão, mesmos outliers, mesmas grades e mesma
 semente. A variável de ambiente `EXPERIMENTO` escolhe o experimento, e `run_study.py` a define.
 
-### Como ler a comparação (`results/comparacao_clima/`)
+### Como ler a comparação (`results/comparacao_meteo/`)
 
-- `relatorio_clima.md`: resumo em texto e tabelas.
+- `relatorio_meteo.md`: resumo em texto e tabelas.
 - `metricas_com_vs_sem.csv`: nRMSE/nMAE/R² de cada modelo nos dois experimentos.
   - `ganho_RMSE_%` = 1 − RMSE com / RMSE sem dados meteorológicos. Valor positivo = os dados meteorológicos reduzem o erro.
   - `DM_stat`, `DM_p`: teste de Diebold-Mariano entre a versão com e a versão sem dados meteorológicos do mesmo modelo.

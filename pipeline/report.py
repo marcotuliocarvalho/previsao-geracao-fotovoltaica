@@ -11,13 +11,13 @@ from .utils import logger
 
 TRAITS = {
     "GRU": ("aprende de forma conjunta a semana prevista (sequência de 168 h) e relações "
-            "não lineares entre clima, antecedência e geração",
+            "não lineares entre variáveis meteorológicas, antecedência e geração",
             "maior custo de treino, sensível a hiperparâmetros e à semente; erro maior nas pontas da "
             "sequência (h = 1 e h = 168, efeito de borda da GRU bidirecional); pouco interpretável"),
     "XGBoost": ("captura não linearidades e interações (radiação × hora × estação) com pouco "
                 "pré-processamento; rápido em GPU; importâncias interpretáveis",
                 "não extrapola além da faixa vista no treino; previsões em degraus; depende de "
-                "boas features de lag/clima"),
+                "boas features de lag/meteorológicas"),
     "SARIMAX": ("modelo estatístico clássico, interpretável (coeficientes, intervalos); o filtro de "
                 "Kalman atualiza o estado a cada hora, o que favorece as primeiras horas de antecedência",
                 "linear nas exógenas; sazonalidade horária s=24 cara de estimar — ajustado só em "
@@ -31,9 +31,9 @@ TRAITS = {
     "Regressão Linear": ("referência mais simples e totalmente interpretável",
                          "linear e sem regularização; sensível à colinearidade das features"),
     "Seasonal Naive": ("referência sem parâmetros; capta o perfil diário e o tamanho do parque",
-                       "ignora o clima e a informação mais recente: o erro não cai quando a origem se aproxima"),
+                       "ignora os dados meteorológicos e a informação mais recente: o erro não cai quando a origem se aproxima"),
     "Persistência": ("referência sem parâmetros que usa o dia mais recente conhecido: forte nas primeiras 24 h",
-                     "ignora o clima; o erro sobe a cada dia de antecedência até igualar o Seasonal Naive em 168 h"),
+                     "ignora os dados meteorológicos; o erro sobe a cada dia de antecedência até igualar o Seasonal Naive em 168 h"),
 }
 
 HORIZONS_SHOWN = (1, 3, 6, 12, 24, 48, 72, 120, 168)
@@ -121,8 +121,8 @@ def write_report(metrics, tables, results, split, outliers, env, dataset_info):
     text = f"""# Previsão de geração fotovoltaica — relatório do estudo (V1, experimento `{config.EXPERIMENT}`)
 
 ## Configuração
-- Experimento: **{config.EXPERIMENT}** — {config.EXPERIMENTS[config.EXPERIMENT]}. Compare com o outro experimento em `results/comparacao_clima/`.
-- Dados: geração horária de usinas fotovoltaicas do ONS (soma nacional), clima Open-Meteo (ERA5) em {dataset_info['n_points']} pontos de {dataset_info['n_states']} estados, média ponderada pela capacidade estimada de cada estado.
+- Experimento: **{config.EXPERIMENT}** — {config.EXPERIMENTS[config.EXPERIMENT]}. Compare com o outro experimento em `results/comparacao_meteo/`.
+- Dados: geração horária de usinas fotovoltaicas do ONS (soma nacional), dados meteorológicos do Open-Meteo (ERA5) em {dataset_info['n_points']} pontos de {dataset_info['n_states']} estados, média ponderada pela capacidade estimada de cada estado.
 - Normalização: capacidade estimada = soma por usina de {config.CAPACITY_FACTOR:.0%} do máximo dos últimos {config.CAPACITY_WINDOW_DAYS} dias; usina sem geração há {config.CAPACITY_INACTIVE_DAYS} dias sai da soma e usina com máximo de {config.CAPACITY_RECENT_DAYS} dias abaixo de {config.CAPACITY_DEGRADED_RATIO:.0%} do histórico entra com o máximo recente (janelas encerradas {config.CAPACITY_LAG_DAYS} dias antes do dia alvo).
 - **Tarefa: janela móvel hora a hora.** A cada hora (origem) prevê-se a semana seguinte, hora a hora
   (antecedência h = 1..{config.HORIZON_HOURS} h). Cada conjunto contém as origens cuja janela-alvo inteira está no período dele.
@@ -177,15 +177,15 @@ Holdout — melhor modelo no holdout: {best}
 {chr(10).join(model_lines)}
 
 ## Notas metodológicas e limitações do estudo
-- **Clima medido:** treino, holdout e teste usam o clima observado (reanálise ERA5), não a previsão meteorológica.
+- **Dados meteorológicos observados:** treino, holdout e teste usam os dados meteorológicos observados (reanálise ERA5), não a previsão meteorológica.
   É um cenário de "previsão do tempo perfeita": os erros são um limite inferior do que se teria em operação, e a
-  comparação entre modelos e entre com_clima/sem_clima não é contaminada pelo erro da previsão do tempo. Por isso o
-  erro dos modelos com clima quase não cresce com a antecedência; o dos modelos sem clima, sim.
+  comparação entre modelos e entre com_meteo/sem_meteo não é contaminada pelo erro da previsão do tempo. Por isso o
+  erro dos modelos com dados meteorológicos quase não cresce com a antecedência; o dos modelos sem dados meteorológicos, sim.
 - **Janela móvel:** origens horárias vizinhas compartilham quase todas as horas-alvo, então as previsões não são
   independentes. Os ICs (bootstrap em blocos) e o teste de Diebold-Mariano (perda por dia de origem, Newey-West)
   levam isso em conta. O treino usa origens com passo de {config.TRAIN_ORIGIN_STRIDE_H} h (primo com 24: todas as horas de origem aparecem).
 - **Latência de dados:** a origem é a última hora com geração observada; em operação, o dado do ONS chega com atraso.
-- **Clima agregado:** {dataset_info['n_points']} pontos posicionados sobre as usinas do SIGA/ANEEL (k-means ponderado pela
+- **Dados meteorológicos agregados:** {dataset_info['n_points']} pontos posicionados sobre as usinas do SIGA/ANEEL (k-means ponderado pela
   potência dentro de cada estado) e combinados numa média nacional ponderada pela capacidade estimada (defasada) de cada
   estado. A geração distribuída (MMGD) é localizada só pelo estado.
 - **Capacidade estimada:** soma das capacidades por usina, com janela encerrada {config.CAPACITY_LAG_DAYS} dias antes do dia alvo

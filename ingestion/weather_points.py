@@ -1,4 +1,4 @@
-"""Escolha dos pontos de clima: N pontos espalhados onde está a capacidade fotovoltaica.
+"""Escolha dos pontos meteorológicos: N pontos espalhados onde está a capacidade fotovoltaica.
 
 1. Distribuição por estado: cada estado com geração no ONS recebe ao menos 1 ponto; os demais
    são distribuídos pelo método de D'Hondt segundo a capacidade média do estado (soma dos

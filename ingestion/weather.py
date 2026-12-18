@@ -32,7 +32,7 @@ class DailyLimitExceeded(RuntimeError):
 
 
 class WeatherDataPipeline:
-    """Clima horário do Open-Meteo para vários pontos, com cache por ponto em
+    """Dados meteorológicos horários do Open-Meteo para vários pontos, com cache por ponto em
     `data/weather/points/<lat>_<lon>.parquet`. A agregação dos pontos (média ponderada pela
     capacidade de cada região) é feita no pipeline, porque os pesos mudam com o tempo."""
 
@@ -145,7 +145,7 @@ class WeatherDataPipeline:
             starts = [priority_start, start_date]
         for start in starts:
             for number, point in enumerate(self.points, start=1):
-                print(f"[CLIMA {number}/{len(self.points)} desde {start}] lat={point[0]} lon={point[1]}")
+                print(f"[METEO {number}/{len(self.points)} desde {start}] lat={point[0]} lon={point[1]}")
                 try:
                     n = self.update_point(point, start, end_date)
                 except DailyLimitExceeded as exc:

@@ -63,7 +63,7 @@ def last_full_day(index):
 
 
 def make_split(index):
-    """`index`: horas com geração e clima disponíveis (o teste termina no último dia completo)."""
+    """`index`: horas com geração e dados meteorológicos disponíveis (o teste termina no último dia completo)."""
     index = pd.DatetimeIndex(index)
     train_start, holdout_start, test_start = config.TRAIN_START, config.HOLDOUT_START, config.TEST_START
     if not train_start < holdout_start < test_start:

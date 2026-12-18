@@ -1,6 +1,6 @@
 """SARIMAX horário com sazonalidade diária (s = 24) e radiação/temperatura como exógenas.
 
-No experimento sem_clima, SARIMAX_EXOG é vazio e o modelo vira um SARIMA puro (só a própria série).
+No experimento sem_meteo, SARIMAX_EXOG é vazio e o modelo vira um SARIMA puro (só a própria série).
 
 Ajuste: parâmetros estimados nos últimos SARIMAX_FIT_DAYS dias de horas-alvo do conjunto de ajuste
 (horas outlier viram NaN — o filtro de Kalman trata como faltantes, ou seja, são removidas).
@@ -9,7 +9,7 @@ Previsão em janela móvel: com os parâmetros fixos, o filtro de Kalman roda UM
 tempo (de SARIMAX_FILTER_DAYS dias antes da primeira origem até a última hora-alvo). O estado
 filtrado a_{o|o} em cada origem usa só a geração até o; a previsão de h passos é
     a_{o+h|o} = c + T a_{o+h-1|o},   ŷ_{o+h} = d_{o+h} + Z a_{o+h|o},
-com d_{o+h} = exógenas(o+h)·β (clima medido da hora-alvo). É exatamente o `forecast` do
+com d_{o+h} = exógenas(o+h)·β (dados meteorológicos observados da hora-alvo). É exatamente o `forecast` do
 statsmodels a partir de cada origem, vetorizado para milhares de origens.
 """
 import warnings
@@ -43,7 +43,7 @@ class SARIMAXModel(BaseModel):
         return self
 
     def _exog(self, exog):
-        """Exógenas padronizadas em grade horária, ou None quando não há clima (SARIMA)."""
+        """Exógenas padronizadas em grade horária, ou None quando não há dados meteorológicos (SARIMA)."""
         if not config.SARIMAX_EXOG:
             return None
         return ((exog - self.exog_mean) / self.exog_std).asfreq("h")

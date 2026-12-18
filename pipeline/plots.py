@@ -588,7 +588,7 @@ def fig_energy_error_by_lead(table, metrics, set_name="holdout"):
 
 # ------------------------------------------------------------------------------- tudo
 def make_all(df, split, outliers, metrics, predictions, tables, results_meta):
-    """`df`: linha do tempo horária (geração, capacidade, clima) — as amostras ficam em `predictions`."""
+    """`df`: linha do tempo horária (geração, capacidade, dados meteorológicos) — as amostras ficam em `predictions`."""
     out = config.OUTPUT_DIR
     train = df[split.target_masks(df.index)[0]]
     best = ordered_models(metrics, "holdout")[0]

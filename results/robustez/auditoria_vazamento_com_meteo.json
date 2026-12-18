@@ -1,8 +1,8 @@
 {
-  "experimento": "com_clima",
+  "experimento": "com_meteo",
   "semente": 42,
   "verificacoes": {
-    "pontos_de_clima": {
+    "pontos_meteorologicos": {
       "ok": true,
       "corte_registrado": "2024-07-01",
       "corte_esperado": "2024-07-01",
