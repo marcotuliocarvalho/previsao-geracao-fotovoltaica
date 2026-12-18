@@ -3,7 +3,7 @@
 No experimento sem_meteo, SARIMAX_EXOG é vazio e o modelo vira um SARIMA puro (só a própria série).
 
 Ajuste: parâmetros estimados nos últimos SARIMAX_FIT_DAYS dias de horas-alvo do conjunto de ajuste
-(horas outlier viram NaN — o filtro de Kalman trata como faltantes, ou seja, são removidas).
+(horas outlier viram NaN, o filtro de Kalman trata como faltantes, ou seja, são removidas).
 
 Previsão em janela móvel: com os parâmetros fixos, o filtro de Kalman roda UMA vez sobre a linha do
 tempo (de SARIMAX_FILTER_DAYS dias antes da primeira origem até a última hora-alvo). O estado

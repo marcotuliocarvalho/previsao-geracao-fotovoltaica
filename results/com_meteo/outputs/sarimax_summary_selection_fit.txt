@@ -2,8 +2,8 @@
 ==========================================================================================
 Dep. Variable:                             y_hist   No. Observations:                 1440
 Model:             SARIMAX(2, 0, 1)x(1, 0, 1, 24)   Log Likelihood                4489.122
-Date:                            Fri, 13 Nov 2026   AIC                          -8958.243
-Time:                                    14:25:49   BIC                          -8905.702
+Date:                            Fri, 18 Dec 2026   AIC                          -8958.243
+Time:                                    15:03:08   BIC                          -8905.702
 Sample:                                05-02-2024   HQIC                         -8938.612
                                      - 06-30-2024                                         
 Covariance Type:                              opg                                         

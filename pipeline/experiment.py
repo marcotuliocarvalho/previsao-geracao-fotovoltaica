@@ -1,19 +1,19 @@
-"""Etapas 2–6 — monta as amostras em janela móvel sem vazamento, ajusta/avalia os modelos e salva.
+"""Etapas 2 a 6: monta as amostras em janela móvel sem vazamento, ajusta/avalia os modelos e salva.
 
 Cada amostra é um par (origem o, antecedência h): previsão emitida na hora o para a hora o + h,
 h = 1..168. Uma origem a cada hora; ver split.py para os conjuntos.
 
 Protocolo por modelo:
-  1. para cada combinação da grade: ajusta no TREINO (origens com passo TRAIN_ORIGIN_STRIDE_H, sem
-     outliers) e avalia numa amostra do HOLDOUT (origens com passo TUNE_ORIGIN_STRIDE_H);
-  2. escolhe a combinação com menor RMSE e avalia o modelo escolhido em TODAS as origens do holdout;
-  3. (REFIT_ON_HOLDOUT) re-treina com os hiperparâmetros escolhidos em TREINO+HOLDOUT (holdout bruto,
-     sem remoção de outliers) e prevê TODAS as origens do TESTE — que nunca é usado para escolha.
+  1. para cada combinação da grade: ajusta no treino (origens com passo TRAIN_ORIGIN_STRIDE_H, sem
+     outliers) e avalia numa amostra do holdout (origens com passo TUNE_ORIGIN_STRIDE_H);
+  2. escolhe a combinação com menor RMSE e avalia o modelo escolhido em todas as origens do holdout;
+  3. (REFIT_ON_HOLDOUT) re-treina com os hiperparâmetros escolhidos em treino + holdout (holdout bruto,
+     sem remoção de outliers) e prevê todas as origens do teste, que nunca é usado para escolha.
 
 Métricas de holdout dos modelos tunados são levemente otimistas (o holdout escolhe os
 hiperparâmetros); o teste é a avaliação limpa.
 
-V1: treino, holdout e teste usam os mesmos dados meteorológicos observados (reanálise ERA5). Não há previsão
+treino, holdout e teste usam os mesmos dados meteorológicos observados (reanálise ERA5). Não há previsão
 meteorológica em nenhum conjunto.
 """
 import time
@@ -33,7 +33,7 @@ Y_NORM_CLIP = (0.0, 1.3)
 SAMPLE_INFO = ["origin", "target", "horizon_h", "lead_day", "y", "cap", "y_norm", "shortwave_radiation", "set"]
 
 
-# ------------------------------------------------------------------------------- dataset
+# Dataset
 def build_dataset():
     """Devolve a linha do tempo horária (`timeline`), o construtor de amostras, a divisão e os outliers."""
     with timer("engenharia de features"):
@@ -118,7 +118,7 @@ def leakage_checks(builder, split, n_check=40):
                 f"capacidade conhecida na origem, lags idênticos com a série truncada em {len(origins)} origens)")
 
 
-# ------------------------------------------------------------------------------- modelos
+# Modelos
 def to_mw(pred_norm, frame):
     return np.clip(pred_norm, *Y_NORM_CLIP) * frame["cap"].to_numpy()
 
@@ -211,7 +211,7 @@ def run_all(builder, split, model_keys, quick=False):
     return results, sets
 
 
-# ------------------------------------------------------------------------------- saída
+# Saída
 def collect_outputs(results, sets, split, outliers):
     out = config.OUTPUT_DIR
     out.mkdir(parents=True, exist_ok=True)

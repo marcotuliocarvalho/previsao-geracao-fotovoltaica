@@ -81,7 +81,7 @@ def shade_splits(ax, split):
         ax.axvspan(a, b, color=SET_COLORS[label], alpha=0.8, lw=0, zorder=0, label=label)
 
 
-# ------------------------------------------------------------------------------- dados
+# Dados
 def fig_series_overview(df, split):
     daily = df[["y", "cap", "y_norm"]].resample("D").agg({"y": "max", "cap": "mean", "y_norm": "max"})
     fig, axes = plt.subplots(2, 1, figsize=(7.2, 5.0), sharex=True)
@@ -174,7 +174,7 @@ def fig_outliers(train, outliers):
     save(fig, "fig04_outliers_treino")
 
 
-# ------------------------------------------------------------------------------- desempenho
+# Desempenho
 def fig_metric_bars(metrics):
     order = ordered_models(metrics, "test")
     panels = [("holdout", "RMSE_MW", "RMSE (MW)"), ("holdout", "nMAE_%", "nMAE (%)"),
@@ -586,9 +586,9 @@ def fig_energy_error_by_lead(table, metrics, set_name="holdout"):
     save(fig, "fig26_erro_energia_diaria_por_antecedencia")
 
 
-# ------------------------------------------------------------------------------- tudo
+# Tudo
 def make_all(df, split, outliers, metrics, predictions, tables, results_meta):
-    """`df`: linha do tempo horária (geração, capacidade, dados meteorológicos) — as amostras ficam em `predictions`."""
+    """`df`: linha do tempo horária (geração, capacidade, dados meteorológicos), as amostras ficam em `predictions`."""
     out = config.OUTPUT_DIR
     train = df[split.target_masks(df.index)[0]]
     best = ordered_models(metrics, "holdout")[0]

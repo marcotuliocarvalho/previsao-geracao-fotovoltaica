@@ -118,7 +118,7 @@ def write_report(metrics, tables, results, split, outliers, env, dataset_info):
     reasons = outliers.loc[outliers["is_outlier"], "reason"].value_counts().to_dict()
     sd = split.as_dict()
     n_o = {s: len(split.origins(s)) for s in ("train", "holdout", "test")}
-    text = f"""# Previsão de geração fotovoltaica — relatório do estudo (V1, experimento `{config.EXPERIMENT}`)
+    text = f"""# Previsão de geração fotovoltaica: relatório do estudo (experimento `{config.EXPERIMENT}`)
 
 ## Configuração
 - Experimento: **{config.EXPERIMENT}** — {config.EXPERIMENTS[config.EXPERIMENT]}. Compare com o outro experimento em `results/comparacao_meteo/`.
@@ -136,22 +136,22 @@ def write_report(metrics, tables, results, split, outliers, env, dataset_info):
 As métricas agregam todos os pares (origem, h); cada hora-alvo entra uma vez por antecedência.
 IC 95% do nRMSE: bootstrap em blocos de {config.BOOTSTRAP_BLOCK_DAYS} dias de origem ({config.BOOTSTRAP_SAMPLES} reamostragens).
 
-## Resultados — teste (nunca usado para escolhas)
+## Resultados: teste (nunca usado para escolhas)
 {md_table(test)}
 
-## Resultados — holdout (usado para escolher hiperparâmetros → levemente otimista)
+## Resultados: holdout (usado para escolher hiperparâmetros → levemente otimista)
 {md_table(hold)}
 
 ## Skill score de RMSE vs Seasonal Naive (%)
 {md_table(skill)}
 
-## nRMSE (%) por dia de antecedência — holdout
+## nRMSE (%) por dia de antecedência: holdout
 {md_table(by_lead("holdout"))}
 
-## nRMSE (%) por dia de antecedência — teste
+## nRMSE (%) por dia de antecedência: teste
 {md_table(by_lead("test"))}
 
-## nRMSE (%) em antecedências selecionadas (horas) — teste
+## nRMSE (%) em antecedências selecionadas (horas): teste
 {md_table(hz)}
 
 Curva completa (1..{config.HORIZON_HOURS} h): `error_by_horizon_h_test.csv`, `fig10` e `fig23` (skill vs Seasonal Naive).
@@ -159,11 +159,11 @@ Curva completa (1..{config.HORIZON_HOURS} h): `error_by_horizon_h_test.csv`, `fi
 ## Hora da origem
 {origin_line} Mapa completo hora da origem × dia de antecedência (teste): `fig22` e `error_origin_hour_x_lead_day_test.csv`.
 
-## Estabilidade — revisão da previsão entre origens consecutivas (teste, % da capacidade)
+## Estabilidade: revisão da previsão entre origens consecutivas (teste, % da capacidade)
 Quanto a previsão de uma mesma hora-alvo muda quando a origem avança 1 h. Valores altos = previsão "nervosa".
 {md_table(rev, ".3f")}
 
-## Energia diária — erro absoluto médio (%) por dia previsto (teste, origens às 23 h)
+## Energia diária: erro absoluto médio (%) por dia previsto (teste, origens às 23 h)
 {md_table(energy)}
 
 ## Teste de Diebold-Mariano (perda quadrática por dia de origem, Newey-West {config.DM_LAG_DAYS} dias)

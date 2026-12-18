@@ -6,7 +6,7 @@ from .sarimax import SARIMAXModel
 from .svr import SVRModel
 from .xgb import XGBModel
 
-# (classe, grade de hiperparâmetros) — grade com um só item = sem busca
+# (classe, grade de hiperparâmetros), grade com um só item = sem busca
 MODELS = {
     "seasonal_naive": (SeasonalNaive, [{}]),
     "persistence": (Persistence, [{}]),

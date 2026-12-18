@@ -1,4 +1,4 @@
-"""Executa o estudo V1 de previsão de geração fotovoltaica (dados meteorológicos observados em todos os conjuntos).
+"""Executa o estudo de previsão da geração fotovoltaica (dados meteorológicos observados em todos os conjuntos).
 
     python scripts/run_study.py --skip-download                          # com_meteo + sem_meteo + comparação
     python scripts/run_study.py --skip-download --experimento com_meteo  # só um experimento

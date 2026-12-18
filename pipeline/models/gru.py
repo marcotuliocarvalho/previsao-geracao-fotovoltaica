@@ -1,8 +1,9 @@
 """GRU (PyTorch, GPU quando disponível).
 
-Cada amostra é uma origem: sequência das 168 horas-alvo × features (dados meteorológicos observados da hora-alvo,
+Cada amostra é uma origem: sequência das 168 horas-alvo × features (dados
+meteorológicos observados da hora-alvo,
 calendário, antecedência, lags e estado da série conhecidos na origem). A GRU bidirecional percorre
-a semana prevista e emite y_norm em cada hora — aprende o formato dos perfis diários e a perda de
+a semana prevista e emite y_norm em cada hora, aprende o formato dos perfis diários e a perda de
 informação com a antecedência de forma conjunta. A bidirecionalidade é legítima porque as entradas
 são todas conhecidas na origem (nenhum valor-alvo entra na sequência).
 

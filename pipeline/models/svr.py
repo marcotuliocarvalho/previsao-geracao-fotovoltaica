@@ -1,4 +1,4 @@
-"""SVR com kernel RBF (scikit-learn, CPU — não há SVR em GPU nas dependências do projeto).
+"""SVR com kernel RBF (scikit-learn, CPU, não há SVR em GPU nas dependências do projeto).
 
 O custo do SVR cresce com o quadrado do nº de amostras, e as amostras em janela móvel são centenas
 de milhares: o ajuste usa uma amostra aleatória de SVR_MAX_TRAIN linhas (origem, h) sem outliers.

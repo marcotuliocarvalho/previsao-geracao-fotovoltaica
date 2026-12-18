@@ -1,11 +1,12 @@
-"""Etapa 1 — coleta de dados.
+"""Etapa 1: coleta de dados.
 
 Reaproveita os pipelines de `ingestion/`:
   * `ingestion/data.py`    -> ONS "Geração por usina" (Parquet), filtrado para fotovoltaica,
                               salvo em data/raw/ e data/solar/ons_solar.parquet;
   * `ingestion/weather_points.py` -> escolhe os pontos meteorológicos (data/weather/points.json);
   * `ingestion/weather.py` -> Open-Meteo (reanálise ERA5 + cauda recente) de cada ponto, salvo em
-                              data/weather/points/. É os dados meteorológicos observados usado em todos os conjuntos.
+                              data/weather/points/. São os dados meteorológicos observados,
+                              usados em todos os conjuntos.
 """
 import json
 import sys

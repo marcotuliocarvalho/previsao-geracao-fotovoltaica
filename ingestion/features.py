@@ -4,12 +4,12 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import IsolationForest
 
-# capacidade instalada proxy: quantil 0.995 móvel de 90 dias (causal) — mesma lógica de
-# testes/prediction_week.ipynb (quantil expandido subestima quando a capacidade cresce rápido)
+# proxy da capacidade instalada: quantil 0,995 móvel de 90 dias, só com o passado
+# (o quantil expandido subestima a capacidade quando ela cresce rápido)
 Q_WINDOW_H, Q_QUANTILE = 24 * 90, 0.995
 
-# corr geração x radiação sobe de ~0.82 pra ~0.93 adiantando a radiação em 2h (ver
-# testes/pipeline.py, COVARIATE_LEAD_H) — mesma correção aplicada aqui
+# adiantar a radiação em 2 h subia a correlação com a geração de ~0,82 para ~0,93; o pipeline
+# usa o próprio deslocamento (config.WEATHER_LEAD_HOURS = -1)
 WEATHER_LEAD_HOURS = 2
 
 OUTLIER_CONTAMINATION = 0.01
@@ -27,11 +27,8 @@ CALENDAR_FEATURE_COLS = (
 LAG_COLS = ["lag1", "lag2", "lag7", "lag_week_mean", "lag_week_std",
             "day_total_prev", "day_peak_prev", "week_total_mean"]
 
-# NOTA METODOLÓGICA: o treino usa os dados meteorológicos REALMENTE observados (Open-Meteo histórico) em vez de
-# arquivar a previsão emitida h dias antes de cada hora (como fazia testes/prediction_week.ipynb
-# com weather_forecast_horizons_full.csv) — essa API não está disponível aqui. É a mesma
-# simplificação já usada em testes/pipeline.py pro conjunto por-planta. Só `forecast.py` (semana
-# seguinte, de fato futura) usa previsão real, buscada ao vivo na API de forecast do Open-Meteo.
+# Os dados meteorológicos são os observados (histórico do Open-Meteo), não a previsão emitida
+# h dias antes de cada hora: o arquivo de previsões passadas não está disponível.
 
 
 class FeatureBuilder:
@@ -92,8 +89,7 @@ class FeatureBuilder:
 
     def build(self, forecast_weather_path=None):
         """Série nacional horária: produção + dados meteorológicos + calendário + proxy de capacidade. Sem
-        limpeza de outlier nem split — depende do corte treino/holdout (`clean_outliers` abaixo,
-        splits em `training.py`/`forecast.py`)."""
+        limpeza de outlier nem divisão, que dependem do corte treino/holdout (ver `clean_outliers`)."""
         y = self.load_production()
         weather = self.load_weather(extra_path=forecast_weather_path)
         df = y.to_frame().join(weather, how="left")
@@ -104,8 +100,8 @@ class FeatureBuilder:
 
     @staticmethod
     def clean_outliers(df, train_mask):
-        """IsolationForest ajustado SÓ no treino (nunca no holdout) sobre y_hat + harmônicos de
-        ordem 1 — mesmo protocolo de testes/prediction_week.ipynb. Outlier vira ffill (não é
+        """IsolationForest ajustado só no treino (nunca no holdout) sobre y_hat + harmônicos de
+        ordem 1. Outlier vira ffill (não é
         removido: mantém a grade horária contínua pros lags)."""
         feature_cols = ["y_hat", "year_sin1", "year_cos1", "hour_sin1", "hour_cos1"]
         out = df.copy()
@@ -121,7 +117,7 @@ class FeatureBuilder:
         return out
 
 
-# --------------------------------------------------------------------- features de antecedência
+# Features de antecedência
 def recency_weights(index, half_life_years=2.0):
     age = (index.max() - index).days / 365
     return (0.5 ** (age / half_life_years)).values

@@ -1,15 +1,17 @@
-"""Etapa 4 — tratamento de outliers (SOMENTE no treino).
+"""Etapa 4: tratamento de outliers (somente no treino).
 
 Dois critérios combinados, ambos ajustados/aplicados apenas às horas de treino:
   1. regras físicas: geração acima de OUTLIER_MAX_Y_NORM × capacidade, ou geração relevante
-     em horário noturno (NIGHT_HOURS — noite o ano todo no Brasil; a radiação adiantada 2 h não
-     serve para isso porque zera às 6–7 h, quando já há geração);
-  2. IsolationForest sobre (y_norm, radiação, hora do dia, dia do ano) — pega horas em que a
-     geração é incoerente com os dados meteorológicos e a sazonalidade (ex.: cortes de geração/curtailment,
+     em horário noturno (NIGHT_HOURS, noite o ano todo no Brasil; a radiação adiantada 2 h não
+     serve para isso porque zera às 6 a 7 h, quando já há geração);
+  2. IsolationForest sobre (y_norm, radiação, hora do dia, dia do ano), pega horas em que a
+     geração é incoerente com os dados meteorológicos e a sazonalidade (ex.: cortes de
+     geração/curtailment,
      falhas de medição).
 
 As horas marcadas são removidas das amostras de treino. Para manter a grade horária contínua
-usada pelos lags, o valor delas na série-histórico é substituído pela mesma hora do dia anterior. Holdout e teste não
+usada pelos lags, o valor delas na série-histórico é substituído pela mesma hora do dia
+anterior. Holdout e teste não
 são tocados.
 """
 import numpy as np

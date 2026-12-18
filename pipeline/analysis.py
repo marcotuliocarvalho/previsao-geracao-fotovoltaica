@@ -1,4 +1,4 @@
-"""Etapa 7 — análises da previsão em janela móvel (origem a cada hora, alvo a 1..168 h).
+"""Etapa 7: análises da previsão em janela móvel (origem a cada hora, alvo a 1..168 h).
 
 Tabelas geradas em results/<experimento>/outputs/ (holdout e teste):
   error_by_<chave>_<set>.csv        MAE/RMSE/nMAE/nRMSE por antecedência em horas (horizon_h), dia de

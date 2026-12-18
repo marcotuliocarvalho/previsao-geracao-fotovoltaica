@@ -158,7 +158,7 @@ Holdout — melhor modelo no holdout: XGBoost
 - Hiperparâmetros escolhidos: `{}`; re-treino: `{}`
 - Holdout: RMSE 1,744 MW, nRMSE 4.33% [3.80; 4.95], viés +523 MW; teste: RMSE 1,682 MW, nRMSE 3.49% [3.34; 3.66]
 - Antecedência (teste): nRMSE sobe de 3.16% (D+1) para 3.52% (D+7)
-- Tempo de ajuste: 0.2 s (+ 0.4 s re-treino), GPU: não
+- Tempo de ajuste: 0.1 s (+ 0.4 s re-treino), GPU: não
 - Pontos fortes: referência mais simples e totalmente interpretável
 - Limitações: linear e sem regularização; sensível à colinearidade das features
 
@@ -166,7 +166,7 @@ Holdout — melhor modelo no holdout: XGBoost
 - Hiperparâmetros escolhidos: `{'alpha': 100.0}`; re-treino: `{'alpha': 100.0}`
 - Holdout: RMSE 1,744 MW, nRMSE 4.33% [3.81; 4.95], viés +523 MW; teste: RMSE 1,682 MW, nRMSE 3.49% [3.34; 3.66]
 - Antecedência (teste): nRMSE sobe de 3.16% (D+1) para 3.53% (D+7)
-- Tempo de ajuste: 0.1 s (+ 0.2 s re-treino), GPU: não
+- Tempo de ajuste: 0.1 s (+ 0.3 s re-treino), GPU: não
 - Pontos fortes: rápido, estável e interpretável; regularização reduz a variância com features colineares (harmônicos, radiações)
 - Limitações: linear: não captura a interação multiplicativa radiação × hora do dia
 
@@ -174,7 +174,7 @@ Holdout — melhor modelo no holdout: XGBoost
 - Hiperparâmetros escolhidos: `{'C': 0.03, 'epsilon': 0.01, 'gamma': 0.003}`; re-treino: `{'C': 0.03, 'epsilon': 0.01, 'gamma': 0.003}`
 - Holdout: RMSE 1,734 MW, nRMSE 4.31% [3.77; 4.93], viés +474 MW; teste: RMSE 1,629 MW, nRMSE 3.38% [3.20; 3.57]
 - Antecedência (teste): nRMSE sobe de 3.00% (D+1) para 3.41% (D+7)
-- Tempo de ajuste: 3.7 s (+ 3.8 s re-treino), GPU: não
+- Tempo de ajuste: 4.1 s (+ 3.7 s re-treino), GPU: não
 - Pontos fortes: kernel RBF modela não linearidade suave; robusto a ruído via margem ε
 - Limitações: custo O(n²–n³) no treino (CPU): ajustado só numa amostra das amostras de treino; previsão lenta em centenas de milhares de pares (origem, h); pouco interpretável
 
@@ -182,7 +182,7 @@ Holdout — melhor modelo no holdout: XGBoost
 - Hiperparâmetros escolhidos: `{'max_depth': 4, 'learning_rate': 0.03, 'subsample': 0.8, 'colsample_bytree': 0.8, 'min_child_weight': 5}`; re-treino: `{'max_depth': 4, 'learning_rate': 0.03, 'subsample': 0.8, 'colsample_bytree': 0.8, 'min_child_weight': 5, 'n_estimators': 114}`
 - Holdout: RMSE 1,635 MW, nRMSE 4.06% [3.60; 4.63], viés +207 MW; teste: RMSE 1,587 MW, nRMSE 3.29% [3.13; 3.48]
 - Antecedência (teste): nRMSE sobe de 2.97% (D+1) para 3.36% (D+7)
-- Tempo de ajuste: 1.1 s (+ 0.8 s re-treino), GPU: sim
+- Tempo de ajuste: 1.2 s (+ 1.0 s re-treino), GPU: sim
 - Pontos fortes: captura não linearidades e interações (radiação × hora × estação) com pouco pré-processamento; rápido em GPU; importâncias interpretáveis
 - Limitações: não extrapola além da faixa vista no treino; previsões em degraus; depende de boas features de lag/meteorológicas
 
@@ -190,7 +190,7 @@ Holdout — melhor modelo no holdout: XGBoost
 - Hiperparâmetros escolhidos: `{}`; re-treino: `{}`
 - Holdout: RMSE 1,699 MW, nRMSE 4.22% [3.77; 4.74], viés -26 MW; teste: RMSE 1,774 MW, nRMSE 3.68% [3.51; 3.85]
 - Antecedência (teste): nRMSE sobe de 3.36% (D+1) para 3.75% (D+7)
-- Tempo de ajuste: 7.8 s (+ 6.2 s re-treino), GPU: não
+- Tempo de ajuste: 8.2 s (+ 4.3 s re-treino), GPU: não
 - Pontos fortes: modelo estatístico clássico, interpretável (coeficientes, intervalos); o filtro de Kalman atualiza o estado a cada hora, o que favorece as primeiras horas de antecedência
 - Limitações: linear nas exógenas; sazonalidade horária s=24 cara de estimar — ajustado só em janela curta; erro cresce rápido com a antecedência
 
@@ -198,7 +198,7 @@ Holdout — melhor modelo no holdout: XGBoost
 - Hiperparâmetros escolhidos: `{}`; re-treino: `{'hidden_size': 64, 'num_layers': 2, 'dropout': 0.2, 'bidirectional': True, 'lr': 0.001, 'weight_decay': 1e-05, 'batch_size': 64, 'max_epochs': 150, 'patience': 15, 'epochs': 14}`
 - Holdout: RMSE 1,914 MW, nRMSE 4.76% [4.22; 5.49], viés +560 MW; teste: RMSE 1,636 MW, nRMSE 3.39% [3.21; 3.63]
 - Antecedência (teste): nRMSE sobe de 2.98% (D+1) para 3.54% (D+7)
-- Tempo de ajuste: 6.5 s (+ 5.0 s re-treino), GPU: sim
+- Tempo de ajuste: 7.3 s (+ 6.7 s re-treino), GPU: sim
 - Pontos fortes: aprende de forma conjunta a semana prevista (sequência de 168 h) e relações não lineares entre variáveis meteorológicas, antecedência e geração
 - Limitações: maior custo de treino, sensível a hiperparâmetros e à semente; erro maior nas pontas da sequência (h = 1 e h = 168, efeito de borda da GRU bidirecional); pouco interpretável
 

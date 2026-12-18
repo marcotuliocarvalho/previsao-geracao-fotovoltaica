@@ -43,7 +43,7 @@ Diebold-Mariano usa a perda média por dia de origem (Newey-West com 7 dias).
 
 `ganho_RMSE_%` = 1 − RMSE com dados meteorológicos / RMSE sem dados meteorológicos. DM < 0 = com dados meteorológicos tem erro menor.
 
-## nMAE (%) por tipo de dia — teste
+## nMAE (%) por tipo de dia: teste
 Dias divididos em tercis do índice de céu claro (radiação do dia / maior radiação diária em ±15 dias).
 | model | nublado com | nublado sem | parcial com | parcial sem | claro com | claro sem |
 |---|---|---|---|---|---|---|
@@ -56,7 +56,7 @@ Dias divididos em tercis do índice de céu claro (radiação do dia / maior rad
 | Seasonal Naive | 2.47 | 2.47 | 1.88 | 1.88 | 2.15 | 2.15 |
 | XGBoost | 2.03 | 2.32 | 2.14 | 1.91 | 2.19 | 2.18 |
 
-## Ganho dos dados meteorológicos (%) por dia de antecedência — teste
+## Ganho dos dados meteorológicos (%) por dia de antecedência: teste
 Redução do RMSE com dados meteorológicos em cada dia de antecedência (⌈h/24⌉). Sem dados meteorológicos, o erro cresce com a
 antecedência porque os lags envelhecem; com os dados meteorológicos observados, a hora-alvo é "conhecida" e o erro
 quase não cresce — por isso o ganho aumenta com a antecedência. Curva por hora: `figC5`.

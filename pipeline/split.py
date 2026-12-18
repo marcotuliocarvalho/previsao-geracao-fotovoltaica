@@ -1,7 +1,7 @@
-"""Etapa 3 — divisão cronológica treino / holdout / teste em janela móvel hora a hora.
+"""Etapa 3: divisão cronológica treino / holdout / teste em janela móvel hora a hora.
 
 A cada hora `o` (origem = última hora de geração observada) emite-se uma previsão das 168 horas
-seguintes (o+1 .. o+168). Cada conjunto reúne as origens cuja janela-alvo INTEIRA está dentro do
+seguintes (o+1 .. o+168). Cada conjunto reúne as origens cuja janela-alvo inteira está dentro do
 seu período (datas fixas em config.py):
 
   treino : alvos de TRAIN_START   (30/06/2023) a HOLDOUT_START - 1 h (30/06/2024 23:00)

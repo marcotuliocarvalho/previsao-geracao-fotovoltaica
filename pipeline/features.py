@@ -1,7 +1,7 @@
-"""Etapa 2 — engenharia de features.
+"""Etapa 2: engenharia de features.
 
 Série alvo: geração fotovoltaica nacional horária (soma das usinas do ONS), normalizada pela
-capacidade estimada, calculada USINA A USINA para refletir desativações e falhas:
+capacidade estimada, calculada usina a usina para refletir desativações e falhas:
 
     para cada usina i, com dados até o dia r = d - CAPACITY_LAG_DAYS:
       inativa   (sem geração nos últimos CAPACITY_INACTIVE_DAYS dias)        -> cap_i = 0
@@ -13,20 +13,21 @@ capacidade estimada, calculada USINA A USINA para refletir desativações e falh
 A janela de 365 dias impede que a capacidade caia no inverno; as regras de inatividade e
 degradação fazem ela cair quando uma usina é desligada ou passa a operar bem abaixo do
 histórico. Como as usinas não atingem o pico ao mesmo tempo, Σ cap_i fica acima do pico
-nacional (y_norm diurno típico ≈ 0,7–0,8). A defasagem de CAPACITY_LAG_DAYS (= horizonte + 1 dia)
+nacional (y_norm diurno típico ≈ 0,7 a 0,8). A defasagem de CAPACITY_LAG_DAYS (= horizonte + 1 dia)
 garante que a capacidade de qualquer hora dos 7 dias previstos já é conhecida na origem.
 
 Em 01/05/2026 o ONS renomeou quase todas as usinas; `plant_keys` reconecta os nomes antigos e
 novos pelo `id_ons` ou, na falta dele, pelo nome normalizado.
 
-Dados meteorológicos: WEATHER_N_POINTS pontos (ingestion/weather_points.py). Cada variável é a média dos pontos
-ponderada, dia a dia, pela participação do estado do ponto na capacidade estimada (mesma
+Dados meteorológicos: WEATHER_N_POINTS pontos (ingestion/weather_points.py). Cada variável é a
+média dos pontos ponderada, dia a dia, pela participação do estado do ponto na capacidade estimada (mesma
 defasagem da capacidade, logo conhecida na origem) × peso do ponto dentro do estado.
 
 Amostras em janela móvel: uma linha por par (origem o, antecedência h = 1..168 h), alvo t = o + h.
 Features de cada linha:
-  * da hora-alvo t: dados meteorológicos observados (Open-Meteo/reanálise ERA5) adiantado WEATHER_LEAD_HOURS horas,
-    igual em treino, holdout e teste (no experimento sem_meteo só `is_day`), e calendário
+  * da hora-alvo t: dados meteorológicos observados (Open-Meteo/reanálise ERA5),
+    adiantados WEATHER_LEAD_HOURS horas,
+    iguais em treino, holdout e teste (no experimento sem_meteo só `is_day`), e calendário
     (harmônicos de hora do dia, dia do ano e dia da semana);
   * lags da mesma hora do dia (LAG_TARGET_COLS): o valor mais recente conhecido na origem
     (t - 24·⌈h/24⌉ h), o do dia anterior a ele, o da semana anterior (t - 168 h) e média/desvio dos
@@ -36,7 +37,7 @@ Features de cada linha:
     dias anteriores, = 1 à noite), total/pico das últimas 24 h, média diária da última semana e a
     razão entre os dois; hora da origem (harmônicos);
   * `pers_index` = lag_mean7 × índice da origem: a persistência intradiária ("o dia segue como está
-    agora") já na escala da hora-alvo — pronta para modelos lineares;
+    agora") já na escala da hora-alvo, pronta para modelos lineares;
   * a antecedência `horizon_h` (1..168).
 Todo lag usa só y até a origem; `leakage_checks` (experiment.py) confere isso recalculando as
 features com a série truncada na origem.
@@ -202,7 +203,7 @@ def build_base(y):
     return df
 
 
-# ------------------------------------------------------------------------------- janela móvel
+# Janela móvel
 def _stack_shifts(x, step, n):
     """Matriz (len(x), n) com x[i - k·step], k = 0..n-1 (NaN antes do início)."""
     out = np.full((len(x), n), np.nan)

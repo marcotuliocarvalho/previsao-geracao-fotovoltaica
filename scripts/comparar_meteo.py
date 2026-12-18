@@ -1,4 +1,4 @@
-"""Etapa 8 — os dados meteorológicos interferem na previsão? Compara os experimentos com_meteo e sem_meteo.
+"""Etapa 8: os dados meteorológicos interferem na previsão? Compara os experimentos com_meteo e sem_meteo.
 
     python scripts/comparar_meteo.py
 
@@ -53,7 +53,7 @@ def save(fig, name):
 
 
 def sky_index(dataset):
-    """Índice diário de céu claro (0–1): radiação global do dia / maior radiação diária numa janela
+    """Índice diário de céu claro (0 a 1): radiação global do dia / maior radiação diária numa janela
     de 31 dias centrada no dia. Perto de 1 = dia limpo; baixo = dia nublado. Vem dos dados meteorológicos observados,
     só para classificar os dias na análise (não entra em nenhum modelo)."""
     daily = dataset["shortwave_radiation"].resample("D").sum()
@@ -269,11 +269,11 @@ Diebold-Mariano usa a perda média por dia de origem (Newey-West com {config.DM_
 
 `ganho_RMSE_%` = 1 − RMSE com dados meteorológicos / RMSE sem dados meteorológicos. DM < 0 = com dados meteorológicos tem erro menor.
 
-## nMAE (%) por tipo de dia — teste
+## nMAE (%) por tipo de dia: teste
 Dias divididos em tercis do índice de céu claro (radiação do dia / maior radiação diária em ±15 dias).
 {md_table(pd.DataFrame(sky_rows))}
 
-## Ganho dos dados meteorológicos (%) por dia de antecedência — teste
+## Ganho dos dados meteorológicos (%) por dia de antecedência: teste
 Redução do RMSE com dados meteorológicos em cada dia de antecedência (⌈h/24⌉). Sem dados meteorológicos, o erro cresce com a
 antecedência porque os lags envelhecem; com os dados meteorológicos observados, a hora-alvo é "conhecida" e o erro
 quase não cresce — por isso o ganho aumenta com a antecedência. Curva por hora: `figC5`.
