@@ -1,7 +1,11 @@
-# V1 — Previsão de geração fotovoltaica com clima medido
+# Previsão horária da geração fotovoltaica agregada do Brasil
 
-Versão didática do estudo do TCC. Em todo o período (treino, holdout e teste) o clima é o
-**clima medido** (reanálise ERA5, via Open-Meteo). Nenhum conjunto usa previsão meteorológica.
+Código, resultados e texto do Trabalho de Conclusão de Curso em Ciência da Computação (UFSJ).
+O estudo compara oito métodos de previsão da geração fotovoltaica nacional (ONS), hora a hora, com até
+sete dias de antecedência. Em todo o período (treino, holdout e teste) os dados meteorológicos são os
+**observados** (reanálise ERA5, via Open-Meteo). Nenhum conjunto usa previsão meteorológica.
+
+O texto final (LaTeX, modelo UFSJ/abnTeX2) está em [`artigo/`](artigo/).
 
 O estudo responde a duas perguntas:
 
@@ -21,7 +25,7 @@ do tempo.
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -r requirements.txt   # torch com CUDA (GPU)
 
-.venv/bin/python run_study.py --skip-download   # com_clima + sem_clima + comparação (~1–1,5 h; o SVR é o mais lento)
+.venv/bin/python scripts/run_study.py --skip-download   # com_clima + sem_clima + comparação (~1–1,5 h; o SVR é o mais lento)
 ```
 
 Os dados já estão em `data/`, então `--skip-download` dispensa internet.
@@ -29,40 +33,42 @@ Os dados já estão em `data/`, então `--skip-download` dispensa internet.
 Outras formas de rodar:
 
 ```bash
-.venv/bin/python run_study.py                                  # atualiza os dados antes (ONS + Open-Meteo)
-.venv/bin/python run_study.py --skip-download --experimento com_clima   # só um experimento
-.venv/bin/python run_study.py --skip-download --quick          # teste rápido do pipeline (~4 min por experimento)
-.venv/bin/python run_study.py --skip-download --eval-stride 6  # avalia holdout/teste com origens a cada 6 h
-.venv/bin/python run_study.py --skip-download --models xgboost gru
-.venv/bin/python comparar_clima.py                             # refaz só a comparação
-.venv/bin/python make_figures.py --experimento sem_clima       # refaz figuras sem re-treinar
-.venv/bin/python robustez_sementes.py                          # GRU, XGBoost e SVR com várias sementes
-.venv/bin/python robustez_estatistica.py                       # pares de modelos, Holm e ordem mensal
-.venv/bin/python auditoria_vazamento.py                         # auditoria de vazamento (--experimento sem_clima)
+.venv/bin/python scripts/run_study.py                                  # atualiza os dados antes (ONS + Open-Meteo)
+.venv/bin/python scripts/run_study.py --skip-download --experimento com_clima   # só um experimento
+.venv/bin/python scripts/run_study.py --skip-download --quick          # teste rápido do pipeline (~4 min por experimento)
+.venv/bin/python scripts/run_study.py --skip-download --eval-stride 6  # avalia holdout/teste com origens a cada 6 h
+.venv/bin/python scripts/run_study.py --skip-download --models xgboost gru
+.venv/bin/python scripts/comparar_clima.py                             # refaz só a comparação
+.venv/bin/python scripts/make_figures.py --experimento sem_clima       # refaz figuras sem re-treinar
+.venv/bin/python scripts/robustez_sementes.py                          # GRU, XGBoost e SVR com várias sementes
+.venv/bin/python scripts/robustez_estatistica.py                       # pares de modelos, Holm e ordem mensal
+.venv/bin/python scripts/auditoria_vazamento.py                         # auditoria de vazamento (--experimento sem_clima)
 ```
 
 ## Estrutura
 
 ```
-V1_previsão/
+.
 ├── README.md              este guia
 ├── requirements.txt       versões das bibliotecas
-├── run_study.py           ponto de entrada: roda as etapas 1–8
-├── comparar_clima.py      etapa 8: com_clima × sem_clima
-├── make_figures.py        refaz as figuras de um experimento a partir dos resultados salvos
-├── ingestion/             código de coleta (ONS, Open-Meteo, pontos de clima)
+├── artigo/                texto final do TCC (LaTeX, modelo UFSJ/abnTeX2); compile com `make`
+│   └── figuras/           figuras usadas no texto
+├── ingestion/             coleta de dados (ONS, Open-Meteo, pontos meteorológicos)
 ├── pipeline/              etapas do estudo (ver tabela abaixo)
 │   └── models/            um arquivo por modelo, todos com a mesma interface
-├── data/
-│   ├── raw/               Parquet anual/mensal do ONS (cache de download)
-│   ├── solar/             só as usinas fotovoltaicas (ons_solar.parquet)
-│   ├── aneel/             SIGA/ANEEL: coordenadas das usinas
-│   └── weather/           points.json (50 pontos) e points/ (clima medido por ponto)
-├── results/               gerado pelo run_study.py
-│   ├── com_clima/         outputs/ (métricas, previsões, relatorio.md) e figures/
-│   ├── sem_clima/         idem, sem as variáveis de clima
-│   └── comparacao_clima/  relatorio_clima.md, tabelas e figuras figC1–figC4
-└── article/               texto do artigo (LaTeX, abnTeX2)
+├── scripts/               pontos de entrada
+│   ├── run_study.py           roda as etapas 1–8
+│   ├── comparar_clima.py      etapa 8: com × sem dados meteorológicos
+│   ├── make_figures.py        refaz as figuras a partir dos resultados salvos
+│   ├── robustez_sementes.py   retreino com várias sementes
+│   ├── robustez_estatistica.py testes entre pares de modelos
+│   └── auditoria_vazamento.py auditoria de vazamento de dados
+├── data/                  dados baixados (não versionados; recriados por run_study.py)
+└── results/               gerado pelo run_study.py
+    ├── com_clima/         outputs/ (métricas, relatorio.md) e figures/
+    ├── sem_clima/         idem, sem as variáveis meteorológicas
+    ├── comparacao_clima/  relatório, tabelas e figuras figC1–figC5
+    └── robustez/          sementes, testes e auditoria
 ```
 
 ## As etapas, na ordem em que rodam
@@ -77,7 +83,7 @@ V1_previsão/
 | 5 | `pipeline/experiment.py` + `pipeline/models/` | Escolhe hiperparâmetros numa amostra do holdout, avalia em todas as origens do holdout, re-treina em treino+holdout e prevê todas as origens do teste |
 | 6 | `pipeline/metrics.py` | Calcula MAE, RMSE, nRMSE, R², IC 95% por bootstrap em blocos e o teste de Diebold-Mariano |
 | 7 | `pipeline/analysis.py`, `plots.py`, `report.py` | Erro por antecedência (h e dia), hora do alvo, hora da origem, mês; skill; estabilidade; energia diária; figuras e relatório |
-| 8 | `comparar_clima.py` | Compara com_clima × sem_clima |
+| 8 | `scripts/comparar_clima.py` | Compara com_clima × sem_clima |
 
 ## Janela móvel e divisão dos dados
 
@@ -165,16 +171,7 @@ semente. A variável de ambiente `EXPERIMENTO` escolhe o experimento, e `run_stu
 - Scalers, IsolationForest e modelos são ajustados só com dados anteriores ao conjunto avaliado.
 - O teste nunca entra em nenhuma escolha.
 - Exceção consciente: o clima é o medido, e não o previsto. Na hora alvo ele não seria conhecido na
-  origem. Esse é o ponto da V1: isolar o efeito do clima sem o erro da previsão do tempo.
-
-## Diferenças em relação ao projeto original (`../previsão`)
-
-- Sem previsão meteorológica: saíram `ingestion/weather_forecast.py`, `data/weather/forecast_points/`
-  e as opções `WEATHER_EVAL_SOURCE`/`FORECAST_*` do `config.py`.
-- Novo: experimentos `com_clima`/`sem_clima` (`config.EXPERIMENT`, `config.MODEL_WEATHER_COLS`) e
-  `comparar_clima.py`.
-- O SARIMAX aceita rodar sem exógenas (SARIMA).
-- A versão com previsão meteorológica no holdout/teste continua em `../previsão/v2/`.
+  origem. Assim se isola o efeito do clima sem o erro da previsão do tempo.
 
 ## Limitações conhecidas
 
@@ -187,6 +184,3 @@ semente. A variável de ambiente `EXPERIMENTO` escolhe o experimento, e `run_stu
 - **Previsões dependentes:** origens vizinhas compartilham horas-alvo. ICs e teste DM usam blocos/dias de origem para não superestimar a significância.
 - **Latência:** a origem supõe a geração conhecida até a hora anterior; em operação, o dado do ONS chega com atraso.
 - **Custo:** cada modelo prevê ~1,4 milhão de pares no holdout. O SVR é o gargalo (CPU); `--eval-stride` reduz as origens avaliadas.
-- `article/` foi copiado como estava. As figuras em `article/imgs/` ainda são da versão com previsão
-  meteorológica (v2). Para usar as da V1, copie de `results/com_clima/figures/` e
-  `results/comparacao_clima/`.
