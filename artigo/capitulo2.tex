@@ -91,6 +91,7 @@ Sejam $y_t$ a geração observada e $\hat{y}_t$ a prevista, em $n$ horas, e $e_t
 \begin{equation}
 \mathrm{RMSE} = \sqrt{\frac{1}{n}\sum_{t=1}^{n} e_t^2}, \qquad
 \mathrm{MAE} = \frac{1}{n}\sum_{t=1}^{n} |e_t|,
+\label{eq:metricas}
 \end{equation}
 \begin{equation}
 \mathrm{MBE} = \frac{1}{n}\sum_{t=1}^{n} e_t, \qquad
@@ -114,6 +115,7 @@ Na avaliação com origem móvel, a origem avança um passo de cada vez e, em ca
 Duas previsões podem ter RMSE diferentes apenas por acaso. O teste de \textcite{dieboldmariano1995} compara as perdas $L_{1,t}$ e $L_{2,t}$ de duas previsões pela série das diferenças $d_t = L_{1,t} - L_{2,t}$. Sob a hipótese nula de igual acurácia, $E[d_t] = 0$, e a estatística
 \begin{equation}
 \mathrm{DM} = \frac{\bar{d}}{\sqrt{\hat{V}(\bar{d})}}
+\label{eq:dm}
 \end{equation}
 tem distribuição aproximadamente normal, em que $\hat{V}(\bar{d})$ é uma estimativa da variância de $\bar{d}$ que considera a autocorrelação das diferenças. \textcite{harvey1997} propõem uma correção para amostras pequenas e o uso da distribuição $t$ de Student; essa é a versão usada neste trabalho. Aqui a perda é o erro quadrático, $L_t = e_t^2$, médio por dia de origem, e $\hat{V}(\bar{d})$ usa defasagem de 7 dias, porque previsões emitidas até 7 dias antes compartilham horas alvo.
 
