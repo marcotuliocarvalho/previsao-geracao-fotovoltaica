@@ -12,12 +12,16 @@ O estudo responde a duas perguntas:
 1. **Qual modelo prevê melhor?** GRU, XGBoost, SARIMAX, SVR, Ridge, Regressão Linear e duas referências
    (Seasonal Naive e Persistência) prevêem a geração fotovoltaica nacional (ONS), hora a hora, com até
    7 dias de antecedência, em **janela móvel**: a cada hora sai uma nova previsão das 168 h seguintes.
-2. **O clima interfere na previsão?** Os mesmos modelos rodam duas vezes: com as variáveis de clima e
-   sem elas. A diferença de erro mede o efeito do clima.
+2. **Os dados meteorológicos interferem na previsão?** Os mesmos modelos rodam duas vezes: com as
+   variáveis meteorológicas e sem elas. A diferença de erro, testada por Diebold-Mariano, indica se
+   elas interferem.
 
-Como o clima é o medido, os erros representam uma "previsão do tempo perfeita". Eles são um limite
+Como os dados meteorológicos são os observados, os erros representam uma "previsão meteorológica perfeita". Eles são um limite
 inferior do erro em operação. Em troca, a comparação entre modelos não sofre com o erro da previsão
 do tempo.
+
+Os nomes de pastas, arquivos e experimentos (`com_clima`, `sem_clima`, `comparar_clima.py`,
+`comparacao_clima/`) são identificadores do código e foram mantidos.
 
 ## Começo rápido
 
@@ -75,15 +79,15 @@ Outras formas de rodar:
 
 | Etapa | Arquivo | O que faz |
 |---|---|---|
-| 0 | `pipeline/config.py` | Reúne todas as decisões: datas, capacidade, clima, grades, sementes e o experimento |
-| 1 | `pipeline/collect.py` | Baixa ou reaproveita a geração do ONS e o clima medido dos 50 pontos |
-| 2 | `pipeline/features.py` | Soma a geração das usinas, estima a capacidade, normaliza (`y_norm = y / cap`) e monta as amostras (origem, antecedência) com clima, calendário, lags e estado da série na origem (`SampleBuilder`) |
+| 0 | `pipeline/config.py` | Reúne todas as decisões: datas, capacidade, variáveis meteorológicas, grades, sementes e o experimento |
+| 1 | `pipeline/collect.py` | Baixa ou reaproveita a geração do ONS e os dados meteorológicos observados nos 50 pontos |
+| 2 | `pipeline/features.py` | Soma a geração das usinas, estima a capacidade, normaliza (`y_norm = y / cap`) e monta as amostras (origem, antecedência) com variáveis meteorológicas, calendário, lags e estado da série na origem (`SampleBuilder`) |
 | 3 | `pipeline/split.py` | Divide em treino, holdout e teste com datas fixas (ver abaixo) e gera as origens horárias de cada conjunto |
 | 4 | `pipeline/outliers.py` | Detecta outliers só no treino (regras físicas + IsolationForest) |
 | 5 | `pipeline/experiment.py` + `pipeline/models/` | Escolhe hiperparâmetros numa amostra do holdout, avalia em todas as origens do holdout, re-treina em treino+holdout e prevê todas as origens do teste |
 | 6 | `pipeline/metrics.py` | Calcula MAE, RMSE, nRMSE, R², IC 95% por bootstrap em blocos e o teste de Diebold-Mariano |
 | 7 | `pipeline/analysis.py`, `plots.py`, `report.py` | Erro por antecedência (h e dia), hora do alvo, hora da origem, mês; skill; estabilidade; energia diária; figuras e relatório |
-| 8 | `scripts/comparar_clima.py` | Compara com_clima × sem_clima |
+| 8 | `scripts/comparar_clima.py` | Compara os experimentos com e sem dados meteorológicos |
 
 ## Janela móvel e divisão dos dados
 
@@ -100,12 +104,12 @@ Cada conjunto só tem origens cuja janela-alvo inteira (168 h) cai no período d
 hora-alvo aparece em dois conjuntos. Os passos 5 h e 23 h são primos com 24: todas as horas do dia
 aparecem como origem. Datas e passos ficam em `pipeline/config.py` (`TRAIN_START`, `HOLDOUT_START`,
 `TEST_START`, `TEST_END`, `TRAIN_ORIGIN_STRIDE_H`, `TUNE_ORIGIN_STRIDE_H`, `EVAL_ORIGIN_STRIDE_H`).
-Os dados posteriores a 30/06/2026 (`TEST_END`) não são usados. Os 50 pontos de clima são escolhidos
+Os dados posteriores a 30/06/2026 (`TEST_END`) não são usados. Os 50 pontos meteorológicos são escolhidos
 só com dados anteriores ao holdout; se `HOLDOUT_START` mudar, a escolha é refeita (`points_meta.json`
 guarda o corte, e `--skip-download` recusa pontos escolhidos com outro corte).
 
 Features de cada par (origem, h), alvo `t = o + h`:
-- da hora-alvo: clima medido e calendário;
+- da hora-alvo: variáveis meteorológicas observadas e calendário;
 - lags da mesma hora do dia conhecidos na origem: `t − 24·⌈h/24⌉`, o dia anterior a esse, `t − 168 h`,
   média e desvio dos 7 últimos dias conhecidos, e `pers_index` (média × índice da origem);
 - estado da série na origem: último valor, anomalia (1 h e 3 h), índice da origem, total e pico das
@@ -135,8 +139,8 @@ statsmodels origem a origem); o SVR é ajustado numa amostra de 20 mil pares por
 
 | | `com_clima` | `sem_clima` |
 |---|---|---|
-| Clima medido (radiação global, direta, difusa, DNI, horas de sol, ET0, temperatura) | sim | não |
-| `is_day` (sol acima do horizonte) | sim | sim — é geometria solar, não clima |
+| Variáveis meteorológicas observadas (radiação global, direta, difusa, DNI, horas de sol, ET0, temperatura) | sim | não |
+| `is_day` (sol acima do horizonte) | sim | sim — é geometria solar, não variável meteorológica |
 | Calendário (hora, dia do ano, dia da semana) | sim | sim |
 | Lags da geração (conhecidos na origem da previsão) | sim | sim |
 | SARIMAX | com radiação e temperatura exógenas | SARIMA puro |
@@ -149,17 +153,17 @@ semente. A variável de ambiente `EXPERIMENTO` escolhe o experimento, e `run_stu
 
 - `relatorio_clima.md`: resumo em texto e tabelas.
 - `metricas_com_vs_sem.csv`: nRMSE/nMAE/R² de cada modelo nos dois experimentos.
-  - `ganho_RMSE_%` = 1 − RMSE com clima / RMSE sem clima. Valor positivo = clima ajuda.
-  - `DM_stat`, `DM_p`: teste de Diebold-Mariano entre a versão com e a versão sem clima do mesmo modelo.
-    DM negativo com p < 0,05 = com clima é significativamente melhor.
+  - `ganho_RMSE_%` = 1 − RMSE com / RMSE sem dados meteorológicos. Valor positivo = os dados meteorológicos reduzem o erro.
+  - `DM_stat`, `DM_p`: teste de Diebold-Mariano entre a versão com e a versão sem dados meteorológicos do mesmo modelo.
+    DM negativo com p < 0,05 = a versão com dados meteorológicos é significativamente melhor.
   - Teste e holdout têm 1 ano cada; o teste é a avaliação principal (nunca usado em escolhas).
-- `ganho_por_antecedencia.csv`, `figC5`: nRMSE com e sem clima e ganho do clima para cada antecedência.
-  Sem clima o erro cresce com h (os lags envelhecem); com clima medido ele quase não cresce.
-- `figC1`: nRMSE com × sem clima por modelo.
-- `figC2`: erro por tipo de dia (nublado, parcial, claro). O clima deve ajudar mais nos dias nublados,
+- `ganho_por_antecedencia.csv`, `figC5`: nRMSE com e sem dados meteorológicos e o ganho para cada antecedência.
+  Sem dados meteorológicos o erro cresce com h (os lags envelhecem); com eles quase não cresce.
+- `figC1`: nRMSE com × sem dados meteorológicos por modelo.
+- `figC2`: erro por tipo de dia (nublado, parcial, claro). Os dados meteorológicos devem ajudar mais nos dias nublados,
   que os lags não conseguem antecipar.
 - `figC2`, `figC3`, `figC5` e `figC4` usam o teste.
-- `figC4`: a semana mais nublada do teste (previsão emitida na véspera às 23 h), observado × melhor modelo com e sem clima.
+- `figC4`: a semana mais nublada do teste (previsão emitida na véspera às 23 h), observado × melhor modelo com e sem dados meteorológicos.
 
 ## Como o estudo evita vazamento de dados
 
@@ -167,16 +171,16 @@ semente. A variável de ambiente `EXPERIMENTO` escolhe o experimento, e `run_stu
 - Os lags só usam geração observada até a origem. `leakage_checks` recalcula as features de 40 origens
   com a série truncada na origem e exige o mesmo resultado.
 - A janela da capacidade termina 8 dias antes do dia alvo, então a capacidade dos 7 dias previstos é conhecida na origem.
-- Os pontos de clima são escolhidos só com dados anteriores ao holdout.
+- Os pontos meteorológicos são escolhidos só com dados anteriores ao holdout.
 - Scalers, IsolationForest e modelos são ajustados só com dados anteriores ao conjunto avaliado.
 - O teste nunca entra em nenhuma escolha.
-- Exceção consciente: o clima é o medido, e não o previsto. Na hora alvo ele não seria conhecido na
-  origem. Assim se isola o efeito do clima sem o erro da previsão do tempo.
+- Exceção consciente: os dados meteorológicos são os observados, e não os previstos. Na hora alvo eles não
+  seriam conhecidos na origem. Assim se isola o efeito dessas variáveis sem o erro da previsão meteorológica.
 
 ## Limitações conhecidas
 
-- **Clima medido como previsão:** os erros são otimistas em relação à operação real.
-- **Clima agregado:** 50 pontos sobre as usinas do SIGA/ANEEL, média ponderada pela capacidade de cada
+- **Dados meteorológicos observados usados como previsão:** os erros são otimistas em relação à operação real.
+- **Dados meteorológicos agregados:** 50 pontos sobre as usinas do SIGA/ANEEL, média ponderada pela capacidade de cada
   estado. A geração distribuída (MMGD) só tem o estado como localização.
 - **Início do treino:** em mai/2023 o ONS passou a incluir muitas usinas de uma vez. A capacidade
   defasada atrasa cerca de 2 semanas e `y_norm` chega a 2,5. A regra `acima_da_capacidade` tira essas
