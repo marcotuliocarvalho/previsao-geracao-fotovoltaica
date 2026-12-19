@@ -23,5 +23,8 @@ Os dados meteorológicos também têm limitações espaciais. As variáveis entr
 \item combinar o SARIMAX nas primeiras horas com um modelo não linear no restante do horizonte;
 \item treinar a GRU com várias sementes e reportar a média dos resultados, já que seu erro variou muito com a inicialização;
 \item zerar a previsão nas horas sem Sol, eliminando o erro noturno do XGBoost;
-\item posicionar pontos meteorológicos também sobre a MMGD.
+\item posicionar pontos meteorológicos também sobre a MMGD, e medir como o critério de seleção e o número de pontos alteram o erro;
+\item definir o fator da estimativa de capacidade, hoje fixado em 0,95, por um método testado, como a escolha no \textit{holdout} ou um percentil da geração;
+\item selecionar a ordem do SARIMAX por critério de informação e ajustar a taxa de aprendizado e a subamostragem do XGBoost e a arquitetura da GRU por busca em grade;
+\item analisar o erro em sequências de dias do mesmo tipo, como vários dias nublados seguidos.
 \end{itemize}
